@@ -1,5 +1,5 @@
 "use client";
-import type { CSSProperties } from "react";
+import { useRef, useEffect, type CSSProperties } from "react";
 import { CHARACTERS, type CharacterId } from "@/game/loadout";
 import type { Outfit } from "@/game/world/save";
 import type { WeaponSnapshot } from "@/game/rpg/model";
@@ -56,8 +56,7 @@ export default function CharacterPreview({
       ? resolveAppearance(profile, character, outfit)
       : defaultAppearance(character, outfit));
   const track = ANIMATIONS[pose],
-    first = track.frames[0],
-    last = track.frames.at(-1)!;
+    first = track.frames[0];
   const hand = handPoint(character, "down", false, first),
     pixel = size / CHARACTER_ART.size,
     weaponSize = WEAPON_ART.size * pixel;
@@ -72,23 +71,68 @@ export default function CharacterPreview({
         : pose === "gather"
           ? 17
           : null;
+  const root = useRef<HTMLSpanElement>(null);
+  const hasWeapon = !!weapon;
+  // A single timeline drives every strip, including non-contiguous respawn and
+  // the hand path. Keep the static first frame when motion is unavailable.
+  useEffect(() => {
+    const node = root.current;
+    if (
+      !node?.animate ||
+      reduced ||
+      matchMedia("(prefers-reduced-motion: reduce)").matches
+    )
+      return;
+    const frames = [...track.frames, track.frames.at(-1)!];
+    const options: KeyframeAnimationOptions = {
+      duration: animationDuration(pose),
+      iterations: track.loop ? Infinity : 1,
+      fill: "both",
+    };
+    const strips = frames.map((f) => ({
+      backgroundPositionX: -size * f + "px",
+      easing: "steps(1, end)",
+    }));
+    const handFrames = frames.map((f) => {
+      const point = handPoint(character, "down", false, f);
+      return {
+        left: (24 + point.x) * pixel + "px",
+        top: (36 + point.y) * pixel + "px",
+        opacity: f >= 19 && f <= 21 ? 0 : 1,
+        easing: "steps(1, end)",
+      };
+    });
+    const motions = Array.from(
+      node.querySelectorAll(".actor-layer, .actor-weapon"),
+      (el) =>
+        el.animate(
+          el.classList.contains("actor-weapon") ? handFrames : strips,
+          options,
+        ),
+    );
+    return () => motions.forEach((m) => m.cancel());
+  }, [
+    look.appearanceKey,
+    actionKey,
+    character,
+    hasWeapon,
+    pixel,
+    pose,
+    reduced,
+    size,
+    track,
+  ]);
   const animation = {
     "--actor-size": `${size}px`,
-    "--actor-pixel": `${pixel}px`,
     "--held-angle": `${weaponRestAngle("down")}rad`,
     "--actor-first": `${-first * size}px`,
-    "--actor-last": `${-(track.loop ? last + 1 : last) * size}px`,
-    "--actor-duration": `${animationDuration(pose)}ms`,
-    "--actor-steps": track.loop
-      ? track.frames.length
-      : Math.max(1, track.frames.length - 1),
-    "--actor-repeat": track.loop ? "infinite" : "1",
     "--weapon-color": weapon ? RARITIES[weapon.rarity].color : "transparent",
     width: size,
     height: size,
   } as CSSProperties;
   return (
     <span
+      ref={root}
       key={`${look.appearanceKey}:${pose}:${actionKey ?? ""}`}
       className={`character-preview ${className}`}
       style={animation}

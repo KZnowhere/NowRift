@@ -1,7 +1,6 @@
 """Riverlight, original NowRift production sources. SPDX-License-Identifier: CC0-1.0"""
 
 from PIL import Image, ImageDraw
-import json
 
 
 def canvas(w, h, color=None):
@@ -60,4 +59,7 @@ def finish(stage):
     import grove
 
     grove.paint(root)
+    import actors
+
+    actors.paint(root)
     validate(root)

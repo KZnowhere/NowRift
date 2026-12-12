@@ -34,3 +34,7 @@ A clean baseline rebuild reproduced all 571 gameplay artifacts byte for byte. Th
 ## M05 | Planting
 
 [Canopy study](studies/groves.png). Crown planes, bark, roots, vines, fruit, blossom and fronds at 96 × 128. Ground cover uses 32 × 32 native plants, reeds, fungi and reflective ripples. Each visible window reuses at most 20, 54 or 84 ground sprites. Selection is by map cell. The camera can change which plants fit the limit. Trees in front of the player fade in both modes. The northern waterfall keeps its existing four-frame loop. Captured four cities and practice after the change. Typecheck, asset checks and 34 tests passed. Inspection of the death pool also corrected the initial audit's description of enemy collapse.
+
+## M06 | Characters
+
+[Pose study](studies/actors.png). Repainted 327 modular sheets and the resident and Mara strips. Retained Mara's original braid, apron, brooch, skin and palette. All equipment still resolves through the saved appearance and weapon instances. Preview strips now use the actual frame list and joint positions, including reversed respawn. The old independent idle bob and a half-step rounding mismatch could slip the grip. The new pixel test samples 828 hand positions across three archetypes, three skin palettes, four directions and 23 held frames. Death frames hide the held layer. A clean rebuild, typecheck, all 70 presentation tests and the four-city and combat capture passed. NPC props are decorative and schedule data is unchanged.

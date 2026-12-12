@@ -63,7 +63,7 @@ export function handPoint(
         ? -7
         : frame >= 22
           ? [-6, -3, 4, 1][frame - 22]
-          : Math.round(-stride / 2);
+          : -Math.sign(stride) * Math.round(Math.abs(stride) / 2);
   return {
     x: facing === "left" ? -width - lean - 3 : width + lean + 2,
     y: -9 + (BODY_BOB[frame] ?? 0) + arm,

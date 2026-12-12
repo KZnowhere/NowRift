@@ -82,7 +82,12 @@ export class CharacterRig {
     private scene: Phaser.Scene,
     scale = 2,
   ) {
-    const shadow = scene.add.ellipse(0, 11, 29, 8, 0x071923, 0.4).setDepth(-20);
+    const shadow = scene.add.graphics().setDepth(-20);
+    shadow
+      .fillStyle(0x101526, 0.22)
+      .fillEllipse(1, 8, 30, 8)
+      .fillStyle(0x091021, 0.35)
+      .fillEllipse(0, 8, 20, 5);
     this.body = scene.add
       .image(0, 0, "player")
       .setOrigin(0.5, 0.75)
@@ -249,6 +254,7 @@ export class CharacterRig {
     this.weapon
       .setVisible(
         !p.dead &&
+          !(column >= 19 && column <= 21) &&
           (tool !== null || !!p.weapon || !!p.practice) &&
           !!source &&
           hasFrame(source.key, source.frame),
@@ -279,7 +285,7 @@ export class CharacterRig {
     this.root.sort("depth");
     this.equipmentEffects.clear();
     this.hitEffects.clear();
-    if (p.weapon && !p.dead) {
+    if (p.weapon && !p.dead && this.weapon.visible) {
       const color = parseInt(RARITIES[p.weapon.rarity].color.slice(1), 16);
       this.equipmentEffects
         .lineStyle(1, color, 0.45)

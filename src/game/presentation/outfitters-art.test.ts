@@ -3,6 +3,8 @@ import { readFileSync } from "node:fs";
 import { inflateSync } from "node:zlib";
 import { createHash } from "node:crypto";
 import { ASSETS, pixelAsset } from "./assets";
+import { handPoint } from "./character";
+import { ANIMATION_DIRECTIONS } from "./animation";
 import { wearableIcon } from "./wearables";
 
 function rgba(path: string) {
@@ -156,4 +158,23 @@ test("75 modular layers retain all 104 synchronized native frames with binary al
     }
   }
   for (const set of masks.values()) expect(set.size).toBe(4);
+});
+
+test("anchors land on a painted hand through locomotion, reactions, attacks and station work", () => {
+  for (const hero of ["wanderer", "strider", "sentinel"] as const)
+    for (const skin of ["pale", "warm", "umber"]) {
+      const image = rgba(
+        "public/assets/characters/layers/" + hero + "/skin-" + skin + ".png",
+      );
+      for (const [row, dir] of ANIMATION_DIRECTIONS.entries())
+        for (let f = 0; f < 26; f++) {
+          if (f >= 19 && f <= 21) continue;
+          const { x, y } = handPoint(hero, dir, true, f);
+          const offset =
+            ((row * 48 + 36 + y) * image.width + 48 * f + 24 + x) * 4;
+          expect(image.data[offset + 3], hero + " " + dir + " frame " + f).toBe(
+            255,
+          );
+        }
+    }
 });

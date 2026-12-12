@@ -1,6 +1,6 @@
 """Snapshot runtime contracts and master artwork at the revision under review."""
 
-import csv, hashlib, json, re, subprocess, sys
+import csv, json, subprocess, sys
 from pathlib import Path
 from PIL import Image
 

@@ -1,6 +1,6 @@
 """Carpentry, shopfronts, gilding and wayfinding for Riverlight."""
 
-from PIL import Image, ImageDraw
+from PIL import Image
 from studio import canvas, save
 from land import ramp
 import math, random

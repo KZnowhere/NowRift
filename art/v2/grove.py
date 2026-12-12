@@ -1,9 +1,9 @@
 """Crown studies, fronds and bank plants. Only the foliage moves."""
 
-import math, random
+import math
 from studio import canvas, save, sheet
-from land import ramp, WATER
-from PIL import Image, ImageDraw
+from land import ramp
+from PIL import Image
 
 species = {
     "north": ["fir", "bloom", "cedar", "gold"],
