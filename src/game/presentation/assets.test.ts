@@ -70,3 +70,37 @@ test("invalid frame bounds, duplicate keys and missing item atlas references are
   for (const item of Object.values(ITEMS))
     expect(item.icon).toBeLessThan(items.frameCount);
 });
+
+test("regional art resolves through the same override chain as HavenCity", async () => {
+  const { regionalCity } = await import("../world/regional-city");
+  const { REGION_IDS } = await import("../world/regions");
+  for (const id of REGION_IDS) {
+    const city = regionalCity(id);
+    for (const item of [
+      ...city.landmarks,
+      ...city.structures,
+      ...city.arcades,
+      ...city.props,
+    ]) {
+      if (item.art)
+        expect(
+          pixelAsset(`region-${id}-${item.art}`) ??
+            pixelAsset("haven-" + item.art),
+          id + " " + item.art,
+        ).toBeDefined();
+    }
+  }
+});
+test("reject inconsistent directional strips, pivots and frame rates", () => {
+  const layer = pixelAsset("character-layer-wanderer-body")!;
+  expect(
+    validateManifest([
+      {
+        ...layer,
+        directions: ["down"],
+        pivot: [NaN, 1],
+        animations: { bad: { frames: [0], fps: Infinity, loop: true } },
+      },
+    ]),
+  ).toHaveLength(3);
+});

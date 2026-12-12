@@ -1,6 +1,11 @@
 """Original Thailand-inspired fantasy production pixels. CC0; no reference-image pixels.
 Native 16px tiles, 48px residents, 2x environmental scale. Pillow is regeneration-only.
 """
+
+if __name__ == '__main__':
+    from production_art import redirect_legacy
+    redirect_legacy()
+
 from pathlib import Path
 from PIL import Image, ImageDraw
 import argparse, io, json, math, random

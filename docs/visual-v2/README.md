@@ -16,3 +16,9 @@ The maps use five city layers including a hidden collision mask. Central water s
 - Keep magical highlights local. Leave the center of large attacks open and render dangerous boundaries above decoration. Test paused, reduced and crowded playback separately. Keep NPC schedules, maps, encounters and persistent state out of the drawing code.
 
 The baseline used system Chromium in an isolated context, a production compilation with NEXT_PUBLIC_E2E=1, the existing city fixture, real map travel, and practice stress and boss fixtures. Samples record three seconds of requestAnimationFrame cadence in each viewport. They are not hardware benchmarks for phones. The baseline build, assets:check and three asset registry tests passed.
+
+## M02 | Reproducible production
+
+Use Python with scripts/requirements-art.txt and the locked Node dependencies. Run `npm run assets:preview` for a disposable tree under work/preview, `npm run assets:generate` to publish and index, and `npm run assets:verify` for a read-only comparison plus registry checks. Standalone legacy script invocations route through the isolated publisher. Base passes run in a clean staging root in a fixed order, including regional art. The publisher validates images before replacing changed files. Only generated PNG, JSON and SVG outputs move from staging. It never regenerates branding, landing masters or license text. Original V2 drawing code lives under art/v2. Git records source revisions and asset-index.ts records SHA-256, byte size and dimensions.
+
+A clean baseline rebuild reproduced all 571 gameplay artifacts byte for byte. The original split dagger practice icon has an intentional gap between blades. Grip validation applies to the 24 equipped evolution cells. Added grid, pivot and regional reference checks, and resolved three treasure markers to the existing chest texture. Ten asset and animation tests and typecheck passed.

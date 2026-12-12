@@ -426,7 +426,7 @@ export function regionalCity(region: RegionId): CityLayout {
     id: `${region}-cache`,
     name: "A Traveler's Gift",
     kind: "treasure",
-    art: "cache",
+    art: "chest",
     district: "plaza",
     x: cachePoint.x,
     y: cachePoint.y - 36,

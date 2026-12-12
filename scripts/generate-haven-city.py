@@ -1,6 +1,11 @@
 """Original CC0 nine-district city. Native pixels, shared navigation data, no reference pixels.
 Pillow is regeneration-only; runtime uses committed tiles, atlases and JSON.
 """
+
+if __name__ == '__main__':
+    from production_art import redirect_legacy
+    redirect_legacy()
+
 from pathlib import Path
 from PIL import Image, ImageDraw
 import argparse, io, json, math, random, importlib.util

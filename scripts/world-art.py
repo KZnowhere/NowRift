@@ -2,6 +2,11 @@
 All coordinates below are authored pixel clusters, not imported/reference-image pixels.
 The runtime's 10-frame grids, pivots and collision footprints are preserved.
 """
+
+if __name__ == '__main__':
+    from production_art import redirect_legacy
+    redirect_legacy()
+
 from pathlib import Path
 from PIL import Image, ImageDraw
 import math, random

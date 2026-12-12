@@ -1,6 +1,11 @@
 """Original CC0 48px modular anatomy, clothing and equipment. No reference pixels.
 All layers use the same 26-frame, four-direction clock and foot pivot (24,36).
 """
+
+if __name__ == '__main__':
+    from production_art import redirect_legacy
+    redirect_legacy()
+
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageOps
 SIZE=48

@@ -1,6 +1,11 @@
 """Original CC0 Rift Haven town kit. Pillow is needed only to regenerate committed PNGs.
 Reference mood: inhabited woodland town; no reference-image pixels are used.
 """
+
+if __name__ == '__main__':
+    from production_art import redirect_legacy
+    redirect_legacy()
+
 from PIL import Image, ImageDraw
 from pathlib import Path
 import random, math, importlib.util

@@ -331,13 +331,23 @@ export function validateManifest(
     if (
       asset.width % asset.frameWidth ||
       asset.height % asset.frameHeight ||
+      asset.width !== asset.columns * asset.frameWidth ||
+      asset.height !== asset.rows * asset.frameHeight ||
+      (asset.directions && asset.directions.length !== asset.rows) ||
       asset.frameCount !== asset.columns * asset.rows
     )
       errors.push(`Partial frame: ${asset.path}`);
-    if (asset.pivot.some((value) => value < 0 || value > 1) || asset.scale <= 0)
+    if (
+      asset.pivot.some(
+        (value) => !Number.isFinite(value) || value < 0 || value > 1,
+      ) ||
+      !Number.isFinite(asset.scale) ||
+      asset.scale <= 0
+    )
       errors.push(`Invalid anchor or scale: ${asset.path}`);
     for (const [name, animation] of Object.entries(asset.animations ?? {})) {
       if (
+        !Number.isFinite(animation.fps) ||
         animation.fps <= 0 ||
         !animation.frames.length ||
         animation.frames.some(

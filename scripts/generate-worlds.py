@@ -1,6 +1,11 @@
 """Generate original CC0 biome art. Existing pixel paths and frame grids are preserved.
 Projectiles are owned by generate-effects.py and deliberately are not overwritten here.
 """
+
+if __name__ == '__main__':
+    from production_art import redirect_legacy
+    redirect_legacy()
+
 from pathlib import Path
 import importlib.util
 _spec = importlib.util.spec_from_file_location('world_art', Path(__file__).with_name('world-art.py'))

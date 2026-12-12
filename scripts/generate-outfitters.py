@@ -3,6 +3,11 @@
 Pillow is regeneration-only. Existing legacy layers remain byte-for-byte intact.
 New legwear/boots use the established 48px, 26-column, four-direction skeleton.
 """
+
+if __name__ == '__main__':
+    from production_art import redirect_legacy
+    redirect_legacy()
+
 import argparse
 import importlib.util
 import io
