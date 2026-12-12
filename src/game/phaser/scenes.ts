@@ -163,6 +163,7 @@ class ForestRenderer {
   vfx: CombatVfx;
   atmosphere: Phaser.GameObjects.Graphics;
   accents: Phaser.GameObjects.Graphics;
+  private readonly treeCrowns: Phaser.GameObjects.Image[] = [];
   tick = 0;
   impactHold = 0;
   lastShake = -1000;
@@ -179,7 +180,7 @@ class ForestRenderer {
     this.accents = scene.add.graphics().setDepth(6100);
     this.world = g?.campaign?.world.id ?? "forest";
     this.skin = g?.campaign ? g.campaign.world.id + "-" : "";
-    if (g?.campaign) buildWorld(scene, g.campaign);
+    if (g?.campaign) buildWorld(scene, g.campaign, g.player);
     else {
       scene.add
         .tileSprite(
@@ -218,11 +219,12 @@ class ForestRenderer {
         );
       }
       for (const o of OBSTACLES) {
-        scene.add
+        const obstacle = scene.add
           .image(o.x, o.y, o.type)
           .setOrigin(0.5, o.type === "tree" ? 0.87 : 0.75)
           .setScale(o.type === "tree" ? 1.65 : 1.6)
           .setDepth(o.y);
+        if (o.type === "tree") this.treeCrowns.push(obstacle);
       }
     }
     const border = scene.add.graphics().setDepth(-90);
@@ -337,6 +339,14 @@ class ForestRenderer {
         (camera.height / 2) * (1 - 1 / camera.zoom),
       )
       .setDisplaySize(camera.width / camera.zoom, camera.height / camera.zoom);
+    for (const tree of this.treeCrowns)
+      tree.setAlpha(
+        tree.y > g.player.y &&
+          tree.y - g.player.y < 130 &&
+          Math.abs(tree.x - g.player.x) < 54
+          ? 0.28
+          : 1,
+      );
     const attack = Math.max(0, (g.player.attackUntil ?? 0) - g.time);
     this.rig.update({
       x: g.player.x,

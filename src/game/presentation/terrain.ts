@@ -58,3 +58,38 @@ export function cityTiles<T extends Terrain>(data: T) {
   );
   return { ...data, ground, structures };
 }
+
+/** Sparse stable cell occupancy, independent of camera, clock and graphics setting. */
+export function groundCover(data: Terrain) {
+  const rows: { x: number; y: number; kind: number; phase: number }[][] = [];
+  for (let y = 0; y < data.ground.length; y++) {
+    const row: (typeof rows)[number] = [];
+    rows.push(row);
+    for (let x = 0; x < data.ground[y].length; x++) {
+      const n =
+        data.terrain[y][x] >= 32 ? data.terrain[y][x] : data.ground[y][x];
+      const mat = n >> 2,
+        hash = variant(x, y, 13) * 4 + variant(y, x, 17);
+      if (
+        (mat === 8 && hash < 3) ||
+        ((mat === 0 || mat === 4 || mat === 6 || mat === 11) &&
+          hash < (mat === 4 || mat === 11 ? 4 : 2))
+      ) {
+        row.push({
+          x: x * 32 + 16,
+          y: y * 32 + 30,
+          kind:
+            mat === 8
+              ? 7
+              : mat === 6
+                ? 0
+                : mat === 11
+                  ? 1
+                  : variant(y, x, 71) + (variant(x, y, 23) === 0 ? 3 : 0),
+          phase: variant(x, y, 37),
+        });
+      }
+    }
+  }
+  return rows;
+}

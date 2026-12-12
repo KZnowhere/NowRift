@@ -42,3 +42,26 @@ test("combat embellishment is deterministic and preserves every stage material",
     );
   }
 });
+
+test("ground cover stays seeded and clear of the bridge decks", async () => {
+  const { groundCover } = await import("./terrain");
+  for (const id of REGION_IDS) {
+    const data = cityTiles(
+      id === "central"
+        ? mapData.layers
+        : regionalTerrain(regionalCity(id), id).layers,
+    );
+    const a = groundCover(data);
+    expect(a).toEqual(groundCover(data));
+    const size = pixelAsset(`region-${id}-understory`)!.frameCount;
+    expect(a.flat().length).toBeGreaterThan(0);
+    expect(
+      a
+        .flat()
+        .every(
+          (p) =>
+            p.kind * 4 + 3 < size && data.ground[p.y >> 5][p.x >> 5] >> 2 !== 5,
+        ),
+    ).toBe(true);
+  }
+});

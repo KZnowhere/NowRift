@@ -149,6 +149,11 @@ function definition(source: (typeof ASSET_SOURCES)[number]): PixelAsset {
       category = "prop";
       frameWidth = 96;
       frameHeight = 128;
+    } else if (name === "understory") {
+      kind = "spritesheet";
+      frameWidth = frameHeight = 32;
+      scale = 1;
+      animations = { sway: { frames: [0, 1, 2, 3], fps: 3, loop: true } };
     } else if (name === "waterfall") {
       kind = "spritesheet";
       category = "vfx";

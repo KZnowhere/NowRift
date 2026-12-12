@@ -4,7 +4,11 @@ import type { StageRuntime } from "../campaign/runtime";
 import { regionForWorld } from "../world/regions";
 import { useSettings } from "../../state/settings";
 import { onSceneEnd } from "./lifecycle";
-export function buildWorld(scene: Phaser.Scene, c: StageRuntime) {
+export function buildWorld(
+  scene: Phaser.Scene,
+  c: StageRuntime,
+  player: { x: number; y: number },
+) {
   const key = c.world.id + "-tiles";
   const map = scene.make.tilemap({
     data: combatTiles(c.map.tiles, c.seed),
@@ -28,7 +32,8 @@ export function buildWorld(scene: Phaser.Scene, c: StageRuntime) {
       .setOrigin(0.5, regional ? 0.94 : 0.87)
       .setScale(1.5)
       .setDepth(o.y);
-    if (regional) regionalTrees.push({ image, variant: i % 3 });
+    if (o.type === "tree")
+      regionalTrees.push({ image, variant: regional ? i % 3 : -1 });
   }
   const runes = scene.add.graphics().setDepth(-90);
   runes.lineStyle(2, c.world.hazard.color, 0.24);
@@ -47,14 +52,27 @@ export function buildWorld(scene: Phaser.Scene, c: StageRuntime) {
   );
   let lastFoliage = 0;
   const tick = (time: number) => {
-    if (time - lastFoliage > 450) {
+    const prefs = useSettings.getState(),
+      still = prefs.reducedEffects || prefs.quality === "low";
+    if (time - lastFoliage > 120) {
       lastFoliage = time;
-      const frame = useSettings.getState().reducedEffects
-        ? 0
-        : Math.floor(time / 450) % 4;
-      for (const t of regionalTrees) t.image.setFrame(t.variant * 4 + frame);
+      for (const { image, variant } of regionalTrees) {
+        if (variant >= 0)
+          image.setFrame(
+            variant * 4 + (still ? 0 : (Math.floor(time / 450) + variant) % 4),
+          );
+        image.setAlpha(
+          image.y > player.y &&
+            image.y - player.y < image.displayHeight &&
+            Math.abs(image.x - player.x) < image.displayWidth * 0.48
+            ? 0.25
+            : 0.86,
+        );
+      }
     }
     motes.forEach((m, i) => {
+      m.setVisible(!still && i < (prefs.quality === "medium" ? 10 : 22));
+      if (!m.visible) return;
       m.y =
         (i * 197 +
           time * (c.world.id === "infernal" ? -0.014 : 0.009) +

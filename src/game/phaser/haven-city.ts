@@ -1,4 +1,4 @@
-import { cityTiles } from "../presentation/terrain";
+import { cityTiles, groundCover } from "../presentation/terrain";
 import Phaser from "phaser";
 import mapData from "../../../public/assets/haven/city-map.json";
 import {
@@ -25,6 +25,8 @@ export class HavenCity {
   private questMarkers = new Map<string, Phaser.GameObjects.Image>();
   private questStates: QuestGiverStates = {};
   private maps: Phaser.Tilemaps.Tilemap[] = [];
+  private readonly cover: ReturnType<typeof groundCover>;
+  private readonly plants: Phaser.GameObjects.Image[] = [];
   private trees: { image: Phaser.GameObjects.Image; variant: number }[] = [];
   private residents: {
     image: Phaser.GameObjects.Image;
@@ -116,7 +118,9 @@ export class HavenCity {
       region === "central"
         ? mapData.layers
         : regionalTerrain(this.layout, region).layers;
-    for (const [name, data] of Object.entries(cityTiles(layers))) {
+    const display = cityTiles(layers);
+    this.cover = groundCover(display);
+    for (const [name, data] of Object.entries(display)) {
       const map = scene.make.tilemap({ data, tileWidth: 16, tileHeight: 16 });
       const set = map.addTilesetImage(
         this.texture("city-tiles"),
@@ -339,14 +343,16 @@ export class HavenCity {
       district: districtAt(position, this.layout.districts).id,
       lighting: { ...this.lighting },
       tileLayers: this.maps.length,
-      sprites: this.sprites.length,
+      sprites: this.sprites.length + this.plants.length,
       questMarkers: [...this.questMarkers].map(([id, image]) => ({
         id,
         state: this.questStates[id],
         visible: image.visible,
         texture: image.texture.key,
       })),
-      visibleSprites: this.sprites.filter((s) => s.visible).length,
+      visibleSprites:
+        this.sprites.filter((s) => s.visible).length +
+        this.plants.filter((s) => s.visible).length,
       motes: this.visibleMotes,
       moteLimit: 72,
       guardians: this.guardians,
@@ -394,10 +400,46 @@ export class HavenCity {
         image.setVisible(
           this.questStates[id] !== "none" && view.contains(image.x, image.y),
         );
-      for (const { image, variant } of this.trees)
+      const still = prefs.reducedEffects || prefs.quality === "low";
+      const phase = still ? 0 : Math.floor(time / 390);
+      for (const { image, variant } of this.trees) {
+        if (!image.visible) continue;
         image.setFrame(
-          variant * 4 + (prefs.reducedEffects ? 0 : Math.floor(time / 470) % 4),
+          variant * 4 + (still ? 0 : (phase + Math.floor(image.x / 32)) % 4),
         );
+        image.setAlpha(
+          image.y > position.y &&
+            image.y - position.y < image.displayHeight &&
+            Math.abs(image.x - position.x) < image.displayWidth * 0.46
+            ? 0.32
+            : 1,
+        );
+      }
+      let slot = 0;
+      const limit =
+        prefs.quality === "low" ? 20 : prefs.quality === "medium" ? 54 : 84;
+      const texture = this.texture("understory");
+      for (
+        let row = Math.max(0, Math.floor(view.top / 32) - 1);
+        row < Math.min(this.cover.length, Math.ceil(view.bottom / 32) + 2) &&
+        slot < limit;
+        row++
+      ) {
+        for (const plant of this.cover[row]) {
+          if (plant.x < view.left - 32 || plant.x > view.right + 32) continue;
+          const image = (this.plants[slot] ??= this.scene.add
+            .image(0, 0, texture)
+            .setOrigin(0.5, 1)
+            .setDepth(-9955));
+          image
+            .setVisible(true)
+            .setPosition(plant.x, plant.y)
+            .setFrame(plant.kind * 4 + (still ? 0 : (phase + plant.phase) % 4));
+          if (++slot === limit) break;
+        }
+      }
+      for (; slot < this.plants.length; slot++)
+        this.plants[slot].setVisible(false);
       for (const { image, kind } of this.loops)
         image.setFrame(
           kind * 8 +
@@ -530,7 +572,12 @@ export class HavenCity {
             : d.id === "gate"
               ? 0x9bdacd
               : 0xbcc898;
-      this.motes.fillStyle(color, 0.45).fillRect(x, y, 2 + (i % 2), 2);
+      if (d.id === "garden" || d.id === "grove") {
+        this.motes
+          .fillStyle(this.region === "northeast" ? 0xf4af45 : 0xffadab, 0.8)
+          .fillRect(x, y, 4, 2)
+          .fillRect(x + (i % 2 ? 3 : -1), y - 2, 2, 2);
+      } else this.motes.fillStyle(color, 0.45).fillRect(x, y, 2 + (i % 2), 2);
       this.visibleMotes++;
     }
   }
