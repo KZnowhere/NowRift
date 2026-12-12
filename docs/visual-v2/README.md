@@ -42,3 +42,7 @@ A clean baseline rebuild reproduced all 571 gameplay artifacts byte for byte. Th
 ## M07 | Bestiary
 
 [Species](studies/enemies.png) · [Guardian strips](studies/bosses.png). Rebuilt all 20 named regional species, four guardians, practice aliases and the campaign preview compositions. Frame 8 breathes, 9 prepares, 4 releases, 5 recoils and 6–7 break apart. Enemy poses read attack and charge countdowns. A separate high-depth graphics pass still draws real hazard coordinates. Enemies outside the padded view skip sprite work. Combat captures, typecheck, asset validation and 148 presentation and campaign tests passed. Countdown sampling covers 1×, 2× and 4× at 30 Hz. The end-of-battle overlay can interrupt the final death animation.
+
+## M08 | The arsenal
+
+[Four families and six tiers](studies/arsenal.png). Recut the 24 vector sources and atlas, the practice variants and the 16 Outfitters pieces. The historical tool cells and protected legacy item cells stay intact. Unowned catalogue entries can now show their family at base tier. Owned instances, previews and both scenes use the existing resolver, grip and +3 breakpoints. The production rebuild, typecheck, 74 presentation tests and practice, mobile and guardian captures passed. High-tier ornaments share a 32 px cell so they gain complexity within the old reach.

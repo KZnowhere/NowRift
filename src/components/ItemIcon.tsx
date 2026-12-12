@@ -1,5 +1,9 @@
 import { ITEMS } from "@/game/rpg/content";
-import type { VisualWeapon } from "@/game/presentation/weapon-visual";
+import {
+  EVOLUTION_ART,
+  weaponAtlasFrame,
+  type VisualWeapon,
+} from "@/game/presentation/weapon-visual";
 import WeaponSprite from "./WeaponSprite";
 import { wearableIcon } from "@/game/presentation/wearables";
 export default function ItemIcon({
@@ -13,6 +17,23 @@ export default function ItemIcon({
 }) {
   if (weapon && ITEMS[weapon.definitionId]?.weapon)
     return <WeaponSprite weapon={weapon} size={size} className="rpg-icon" />;
+  const spec = ITEMS[id]?.weapon;
+  if (spec)
+    return (
+      <span
+        aria-hidden="true"
+        className="rpg-icon"
+        data-weapon-asset={EVOLUTION_ART.key}
+        data-weapon-frame={weaponAtlasFrame(spec.family)}
+        style={{
+          width: size,
+          height: size,
+          backgroundImage: `url(${EVOLUTION_ART.path})`,
+          backgroundSize: `${size * EVOLUTION_ART.columns}px ${size * EVOLUTION_ART.rows}px`,
+          backgroundPosition: `0 -${(size * weaponAtlasFrame(spec.family)) / EVOLUTION_ART.columns}px`,
+        }}
+      />
+    );
   const icon = ITEMS[id]?.icon ?? 42;
   const wearable = wearableIcon(id);
   if (wearable)

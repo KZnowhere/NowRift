@@ -183,6 +183,12 @@ def icon(world, slot):
                 poly([(x,3),(x+7,6),(x+6,19),(x+11,20),(x+9,27),(x+3,29),(x-1,27)],dark)
                 poly([(x+1,7),(x+5,9),(x+4,21),(x+8,22),(x+6,26),(x,26)],mid)
                 line([(x+2,12),(x+4,16)],gem,2);line([(x,27),(x+6,27)],light)
+    # An etched clasp or cuff, kept inside the item's existing silhouette.
+    for x,y in {'armor':[(16,13),(9,10),(23,10)],'helmet':[(16,8)],'pants':[(10,11),(21,11)],'boots':[(9,13),(22,13)]}[slot]:
+        mark=[(x,y-2),(x-2,y),(x,y+3),(x+2,y)]
+        if all(im.getpixel(pt)[3] for pt in mark):
+            d.polygon(mark,gem,INK)
+            d.line((x-1,y,x,y-1),'#fff4be')
     return im
 
 def png(im):

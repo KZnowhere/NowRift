@@ -18,8 +18,8 @@
       "#725b43",
       "#a38958",
       "#d1bd7e",
-      "#73cba6",
-      "#d3ffe1"
+      "#44dda1",
+      "#e2ffc8"
     ],
     "sword": [
       "#1b2634",
@@ -27,9 +27,8 @@
       "#7f9294",
       "#bbc6b8",
       "#d6ab59",
-      "#f8d47a",
-      "#fff5cb",
-      "#d7dccc"
+      "#ffa64c",
+      "#fff5cb"
     ],
     "scepter": [
       "#192a40",
@@ -37,7 +36,7 @@
       "#5c8599",
       "#9ec5d1",
       "#c8e8ed",
-      "#6cd1ed",
+      "#37cdff",
       "#ecffff"
     ],
     "glaive": [
@@ -46,9 +45,8 @@
       "#805047",
       "#bb7960",
       "#e4aa6c",
-      "#ed784c",
-      "#ffe0a0",
-      "#c5c7b5"
+      "#ff5135",
+      "#ffe0a0"
     ]
   },
   "frames": [
@@ -65,16 +63,16 @@
         32
       ],
       "bounds": [
-        12,
+        9,
         3,
-        21,
+        23,
         31
       ],
       "grip": [
         16,
         24
       ],
-      "sha256": "d1d2c78cdc9ebd39427755880d17dd7bd8b87b470f2ff44c9ae5fe60837cc5c6"
+      "sha256": "813156a7e74ee3bd8dc674da70292fee98b77bdb2658fc4cd24c2ac8a5b2b7c4"
     },
     {
       "family": "staff",
@@ -89,16 +87,16 @@
         32
       ],
       "bounds": [
-        10,
-        5,
-        23,
+        8,
+        2,
+        24,
         31
       ],
       "grip": [
         16,
         24
       ],
-      "sha256": "d27f3019577e00aec0c479221ac802d835b5c150e85c25f25c5dbcc54839ac58"
+      "sha256": "f35aa8ee2196e7daf730ac855dda326b87d9a4379ffc6428363dd5ca60bed99d"
     },
     {
       "family": "staff",
@@ -113,16 +111,16 @@
         32
       ],
       "bounds": [
-        10,
+        7,
         2,
-        23,
+        25,
         31
       ],
       "grip": [
         16,
         24
       ],
-      "sha256": "781d12109d07924b3048a9125ae79887dc33f9593406d67d067e254c161bd207"
+      "sha256": "35a44f633f17df78fb108f7f1f1ca372d17f4b53d1fd54834648b4d47ccfff93"
     },
     {
       "family": "staff",
@@ -137,16 +135,16 @@
         32
       ],
       "bounds": [
-        8,
+        6,
         2,
-        25,
+        26,
         31
       ],
       "grip": [
         16,
         24
       ],
-      "sha256": "8f1814e1a383f882a7377e26edc49b3f006bf293509614d1db1a5cbfd52281c9"
+      "sha256": "92fe590defa9b80b0a5d9adc4600dc93824f14221571f7962bd2495e5b5af962"
     },
     {
       "family": "staff",
@@ -161,16 +159,16 @@
         32
       ],
       "bounds": [
-        5,
+        4,
         2,
-        28,
+        29,
         31
       ],
       "grip": [
         16,
         24
       ],
-      "sha256": "b79a89c8ab68c85ce6bdd3b72e66c8953682f7233485e163de22c4c7441e4e8d"
+      "sha256": "63ec6d1f8a1932473b63d5d2ee8f5bf2df72abafae25b1248d04b07c5216415b"
     },
     {
       "family": "staff",
@@ -185,16 +183,16 @@
         32
       ],
       "bounds": [
-        4,
-        1,
-        29,
+        2,
+        2,
+        31,
         31
       ],
       "grip": [
         16,
         24
       ],
-      "sha256": "0c811a1249199a5f3df89a6116104241b4a7c49692d7bdd96b1e7359653cf166"
+      "sha256": "e5ff4a3a0378376a585bade7dd697dd1b094fa912cea4c07c89d30cb60c33931"
     },
     {
       "family": "sword",
@@ -209,16 +207,16 @@
         32
       ],
       "bounds": [
-        12,
-        7,
-        21,
+        10,
+        1,
+        23,
         31
       ],
       "grip": [
         16,
         24
       ],
-      "sha256": "e7d6c2150560c2706ea64d46f17253b3afc57c4a6c6aee122801b22d2660ba30"
+      "sha256": "f0878df324874525f2cf3d954d873f0d037b1cf0b41cfe24fca93f252fa061d1"
     },
     {
       "family": "sword",
@@ -233,16 +231,16 @@
         32
       ],
       "bounds": [
-        11,
-        5,
-        22,
+        9,
+        1,
+        24,
         31
       ],
       "grip": [
         16,
         24
       ],
-      "sha256": "9268add3741b12bec33845944f159e16676450de59e085657e635e47faca87ef"
+      "sha256": "16bef5749ac751d7e2c23a7b5df5a6e28d195b048026832e533d5112cb56491d"
     },
     {
       "family": "sword",
@@ -257,16 +255,16 @@
         32
       ],
       "bounds": [
-        11,
-        3,
-        22,
+        8,
+        1,
+        25,
         31
       ],
       "grip": [
         16,
         24
       ],
-      "sha256": "0968e3319afc44e38680a82858df80a714329ce1b632c3be15fecafa5ae67693"
+      "sha256": "179d098654757d004c7a6237f23b6546df1a8f641fbe1e0c23f1cfd50071f0b2"
     },
     {
       "family": "sword",
@@ -281,16 +279,16 @@
         32
       ],
       "bounds": [
-        10,
-        2,
-        23,
+        6,
+        1,
+        27,
         31
       ],
       "grip": [
         16,
         24
       ],
-      "sha256": "d5304a056705afe3dae8f92f3c9eadcd05b8ff2d6c736b119cd76ff5b3dc763b"
+      "sha256": "e6349229073ff6a77729b93cc8b0ba068ec650581126a25ba73b1d06d4145599"
     },
     {
       "family": "sword",
@@ -305,16 +303,16 @@
         32
       ],
       "bounds": [
-        8,
+        4,
         1,
-        25,
+        29,
         31
       ],
       "grip": [
         16,
         24
       ],
-      "sha256": "0fc7dc3c25f42487c846e1bee5a3df7e91f9c13bfe6c6418398a07690decd6ff"
+      "sha256": "497846e4a7e900963554f54c1c9f6a9eba2ab63121bc251fcf3fa7ccf244fa19"
     },
     {
       "family": "sword",
@@ -329,16 +327,16 @@
         32
       ],
       "bounds": [
-        7,
+        2,
         1,
-        26,
+        31,
         31
       ],
       "grip": [
         16,
         24
       ],
-      "sha256": "46ee56e1e9463c626f7106a47b549afb72a1d2a465f4548c45cdb07e44bdd49c"
+      "sha256": "6ab76348f76f0375e2ee4a72cfa80945006d5f7c1c0c358f1b726dd58b549a70"
     },
     {
       "family": "scepter",
@@ -353,16 +351,16 @@
         32
       ],
       "bounds": [
-        12,
-        7,
-        21,
+        9,
+        1,
+        24,
         31
       ],
       "grip": [
         16,
         24
       ],
-      "sha256": "fe983b9edf280e4c1a1413e750d6d6cf187ee1cfb7568e7e4622dad9aaf02606"
+      "sha256": "078c38bcadd9f3485280da8c1c31e1e196e23c996387840010d9aa1391432247"
     },
     {
       "family": "scepter",
@@ -377,16 +375,16 @@
         32
       ],
       "bounds": [
-        11,
-        4,
-        22,
+        8,
+        1,
+        25,
         31
       ],
       "grip": [
         16,
         24
       ],
-      "sha256": "a7735bebcad2c418e1291272b9f2944ee05eec427245d42ff35d0836647e9bce"
+      "sha256": "70f4a11378db2e877a20459790a2bbe28c4231c90b8973085440be3b5ddc8345"
     },
     {
       "family": "scepter",
@@ -401,16 +399,16 @@
         32
       ],
       "bounds": [
-        11,
-        2,
-        22,
+        7,
+        1,
+        26,
         31
       ],
       "grip": [
         16,
         24
       ],
-      "sha256": "c4ada78576b133f567e5e46a95d057b58c239bd2c32eb4f4ecce27f88c765e41"
+      "sha256": "241c0ef767a193d8168e491e068deac89d740a07d8dd120ca0a0cb62bf2e8de3"
     },
     {
       "family": "scepter",
@@ -434,7 +432,7 @@
         16,
         24
       ],
-      "sha256": "3f18091735dff673bfb5891f6cbe494acf81a0d97e0a599a40a1c796cad1b331"
+      "sha256": "3f132cf4f54fea0bbf8fb719f2ffce5e2da6b2b57249886ce5ef13d7f71922ca"
     },
     {
       "family": "scepter",
@@ -458,7 +456,7 @@
         16,
         24
       ],
-      "sha256": "ae3794aea07e722f0172a8cb261839b0e119f773fed690994e0b5d6b06aff03c"
+      "sha256": "da8e9e9d2432b8cd57f173ba4fa216fdbae1a17cb70f7bcfa42b8f80f567c654"
     },
     {
       "family": "scepter",
@@ -473,16 +471,16 @@
         32
       ],
       "bounds": [
-        3,
+        2,
         1,
-        30,
+        31,
         31
       ],
       "grip": [
         16,
         24
       ],
-      "sha256": "3370bde4a01ec5c02b29d43896b5eefc2eea528b962d1f2b512e8b70a5f60924"
+      "sha256": "40cc1d902c3121ec421a215b81c6c8847459feb1a811ae693cba7b492963009b"
     },
     {
       "family": "glaive",
@@ -497,16 +495,16 @@
         32
       ],
       "bounds": [
-        14,
-        3,
-        25,
+        13,
+        1,
+        24,
         31
       ],
       "grip": [
         16,
         24
       ],
-      "sha256": "634710b23d17f247bad686dc7db79a52a89538d829a9a263c1393c4287686c43"
+      "sha256": "c9dd7e36365a0bb80dcdef7a974b985bd72fb407e17fedc1f815deaffefbcf47"
     },
     {
       "family": "glaive",
@@ -521,7 +519,7 @@
         32
       ],
       "bounds": [
-        14,
+        9,
         1,
         25,
         31
@@ -530,7 +528,7 @@
         16,
         24
       ],
-      "sha256": "b7ab00c4700b68a138aa254eb63394aa369fd36af5febc2133c8c6d002ffc2aa"
+      "sha256": "0908d3b3976485486dc0c5e27479f0e8c41995328cbcbf45dd85c126a8338d26"
     },
     {
       "family": "glaive",
@@ -545,16 +543,16 @@
         32
       ],
       "bounds": [
-        14,
+        8,
         1,
-        29,
+        26,
         31
       ],
       "grip": [
         16,
         24
       ],
-      "sha256": "46f1ac7f01bc3ac43a340bffda0bea374f701b33116b6f74598ab942f5c7bd10"
+      "sha256": "e37be58ea502253e578b298b61111c3503e88dc7d7df088a4528e0f47bcd36e2"
     },
     {
       "family": "glaive",
@@ -569,16 +567,16 @@
         32
       ],
       "bounds": [
-        11,
+        3,
         1,
-        29,
+        27,
         31
       ],
       "grip": [
         16,
         24
       ],
-      "sha256": "1cdab99d1bacc2fc742dbf2b1c1ff52235c1575453d1e96b56ad219a1b985ad7"
+      "sha256": "f5398b82b7c51c7a3f8d97a1d80a302e1eb77c480d9451e31524790051a387ce"
     },
     {
       "family": "glaive",
@@ -593,7 +591,7 @@
         32
       ],
       "bounds": [
-        11,
+        3,
         1,
         29,
         31
@@ -602,7 +600,7 @@
         16,
         24
       ],
-      "sha256": "6dc860d6191301ac35cba55f1c01387c2ce0fb9302b97746c8ad4c3bf3981a4d"
+      "sha256": "d2099ccd0768f0b9eb926d19273b5430ee3eb0939690839eeb91e2eeb5d76472"
     },
     {
       "family": "glaive",
@@ -617,7 +615,7 @@
         32
       ],
       "bounds": [
-        8,
+        2,
         1,
         31,
         31
@@ -626,7 +624,7 @@
         16,
         24
       ],
-      "sha256": "5677c3a420753bee9d3cbb245a79ac16e5e5608d9d0e30cb4fd811cdef26a9d2"
+      "sha256": "35637409bf38acdd480b83b6236a7b0961160a31fbf067c21bb2fbdeca0e1fa8"
     }
   ]
 }
