@@ -138,7 +138,8 @@ export class PreloadScene extends Phaser.Scene {
         c.fillStyle = "#192c30";
         c.fillRect(13, 9, 6, 2);
         texture.refresh();
-        for (let i = 0; i < 10; i++) texture.add(i, 0, 0, 0, 32, 32);
+        for (let i = 0; i < (key === "projectiles" ? 20 : 10); i++)
+          texture.add(i, 0, 0, 0, 32, 32);
       }
     this.scene.start(
       this.registry.get("world") === "haven" ? "HavenScene" : "MainMenuScene",
@@ -175,7 +176,7 @@ class ForestRenderer {
     private scene: Phaser.Scene,
     g?: Simulation,
   ) {
-    this.vfx = new CombatVfx(scene);
+    this.vfx = new CombatVfx(scene, g?.campaign?.world.id ?? "forest");
     this.dropShadows = scene.add.graphics().setDepth(-79);
     this.atmosphere = scene.add.graphics().setDepth(4500);
     this.accents = scene.add.graphics().setDepth(6100);
@@ -500,18 +501,29 @@ class ForestRenderer {
     this.trim(this.statuses, statusCount);
     i = 0;
     for (const b of g.bullets) {
+      if (
+        b.x < view.left - 24 ||
+        b.x > view.right + 24 ||
+        b.y < view.top - 24 ||
+        b.y > view.bottom + 24
+      )
+        continue;
+      const key =
+        b.hostile && this.skin ? this.skin + "projectiles" : "projectiles";
+      const frame = b.sprite ?? 0;
       const image = this.image(
         this.bullets,
         i++,
-        b.hostile && this.skin ? this.skin + "projectiles" : "projectiles",
-        b.sprite ?? 0,
+        key,
+        reduced || prefs.quality === "low"
+          ? frame
+          : assetAnimationFrame(key, "travel" + frame, this.tick),
       );
       image
         .setPosition(b.x, b.y)
         .setScale(b.hostile ? 1.25 : 1.1)
-        .setDepth(b.y + 20)
-        .setRotation(Math.atan2(b.vy, b.vx) + Math.PI / 4);
-      if (b.hostile) image.setTint(0xf39ebd);
+        .setDepth(b.hostile ? 6800 : b.y + 20)
+        .setRotation(Math.atan2(b.vy, b.vx));
     }
     this.trim(this.bullets, i);
     i = 0;
@@ -530,8 +542,18 @@ class ForestRenderer {
     }
     this.trim(this.drops, i);
     i = 0;
+    const sparkLimit = reduced
+      ? 8
+      : Math.round(
+          (prefs.quality === "low"
+            ? 24
+            : prefs.quality === "medium"
+              ? 68
+              : 112) * prefs.particles,
+        );
     for (const p of g.sparks) {
-      if (i >= (reduced ? 20 : Math.round(240 * prefs.particles))) break;
+      if (i >= sparkLimit) break;
+      if (!view.contains(p.x, p.y)) continue;
       this.image(
         this.sparks,
         i++,
@@ -549,16 +571,13 @@ class ForestRenderer {
     let deaths = 0;
     for (const t of g.texts) {
       if (t.kind === "pulse") {
-        this.telegraphs.lineStyle(
-          3,
+        // Cosmetic aftershocks sit below strikes, hostile shots and warnings.
+        accent.lineStyle(
+          1,
           Phaser.Display.Color.HexStringToColor(t.color ?? "#dbbf8b").color,
-          1 - t.age / t.life,
+          (reduced ? 0.16 : 0.34) * (1 - t.age / t.life),
         );
-        this.telegraphs.strokeCircle(
-          t.x,
-          t.y,
-          Number(t.value) * (t.age / t.life),
-        );
+        accent.strokeCircle(t.x, t.y, Number(t.value) * (t.age / t.life));
         continue;
       }
       if (t.kind === "death") {

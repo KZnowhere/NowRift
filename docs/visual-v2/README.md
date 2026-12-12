@@ -46,3 +46,9 @@ A clean baseline rebuild reproduced all 571 gameplay artifacts byte for byte. Th
 ## M08 | The arsenal
 
 [Four families and six tiers](studies/arsenal.png). Recut the 24 vector sources and atlas, the practice variants and the 16 Outfitters pieces. The historical tool cells and protected legacy item cells stay intact. Unowned catalogue entries can now show their family at base tier. Owned instances, previews and both scenes use the existing resolver, grip and +3 breakpoints. The production rebuild, typecheck, 74 presentation tests and practice, mobile and guardian captures passed. High-tier ornaments share a 32 px cell so they gain complexity within the old reach.
+
+## M09 | Feedback
+
+[Spells and seals](studies/effects.png). Twelve 48 px atlases. Every release and impact still has eight frames. Iron and ember arcs use the actual heading and radius. The line shows the exact upgraded arc, while the sprite follows the base 1.8 or 2.9 radian sweep. Four regional seals, a critical cross, tiered tip sparkle and new travelling bolts use presentation data only. Bolts keep the five original 16 px columns in row zero and add three rows. Hostile shots have a red rim and draw above spell art. Training also uses the new frames.
+
+The initial fire-orb stress capture hid much of the guardian. Overlapping impacts now share brightness by 24 px cell. Cosmetic pulses sit below warnings, the true hazard circles and charge lanes retain their own graphics pass. The timeline caps are still 20 for reduced effects and 32, 64 and 96 by quality. Rechecked the guardian, 150-enemy practice and mobile compositions. Typecheck, asset checks and 149 presentation and campaign tests passed.

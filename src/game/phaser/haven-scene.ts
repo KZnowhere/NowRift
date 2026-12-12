@@ -1,3 +1,4 @@
+import { assetAnimationFrame } from "../presentation/assets";
 import { attachMovementInput } from "../input/keyboard";
 import { keyHint } from "../input/bindings";
 import Phaser from "phaser";
@@ -538,7 +539,15 @@ export class HavenScene extends Phaser.Scene {
             .setScale(1.5));
         image
           .setPosition(b.x, b.y)
-          .setFrame(b.sprite ?? 0)
+          .setFrame(
+            prefs.reducedEffects || prefs.quality === "low"
+              ? (b.sprite ?? 0)
+              : assetAnimationFrame(
+                  "projectiles",
+                  "travel" + (b.sprite ?? 0),
+                  time,
+                ),
+          )
           .setRotation(Math.atan2(b.vy, b.vx))
           .setVisible(true);
       }

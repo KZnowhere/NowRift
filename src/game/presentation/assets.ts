@@ -96,7 +96,9 @@ function definition(source: (typeof ASSET_SOURCES)[number]): PixelAsset {
     key = `pixel-vfx-${effect[1]}`;
     kind = "spritesheet";
     category = "vfx";
-    bundle = "common";
+    bundle = ["forest", "desert", "frozen", "infernal"].includes(effect[1])
+      ? (effect[1] as AssetWorld)
+      : "common";
     frameWidth = frameHeight = 48;
     animations = {
       release: { frames: [0, 1, 2, 3, 4, 5, 6, 7], fps: 16, loop: false },
@@ -237,6 +239,17 @@ function definition(source: (typeof ASSET_SOURCES)[number]): PixelAsset {
       kind = "spritesheet";
       frameWidth = frameHeight = asset === "particles" ? 4 : 16;
       category = asset === "icons" ? "ui" : "vfx";
+      if (asset === "projectiles")
+        animations = Object.fromEntries(
+          [0, 1, 2, 3, 4].map((column) => [
+            "travel" + column,
+            {
+              frames: [column, column + 5, column + 10, column + 15],
+              fps: 12,
+              loop: true,
+            },
+          ]),
+        );
     } else if (asset === "tiles") {
       kind = "tileset";
       category = "terrain";

@@ -306,6 +306,16 @@ export class CharacterRig {
           this.equipmentEffects
             .fillStyle(energy, effects.pulse ? 0.3 + Math.sin(n) * 0.15 : 0.3)
             .fillRect(Math.round(tip.x), Math.round(tip.y), 2, 2);
+        if (effects.pulse && Math.sin(n * 2) > 0.58) {
+          const x = Math.round(tip.x),
+            y = Math.round(tip.y);
+          this.equipmentEffects
+            .fillStyle(energy, 0.8)
+            .fillRect(x - 2, y, 5, 1)
+            .fillRect(x, y - 3, 1, 7)
+            .fillStyle(0xfffada, 0.92)
+            .fillRect(x, y, 1, 1);
+        }
         for (let i = 0; i < effects.particles; i++)
           this.equipmentEffects
             .fillStyle(energy, 0.65)
