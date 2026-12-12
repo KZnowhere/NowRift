@@ -49,23 +49,50 @@ def validate(root):
 
 
 def finish(stage):
+    from hashlib import sha256
+    import json
+    import land, town, grove, actors, bestiary, effects, plaza, scenery, lighting
+
     root = stage / "public/assets"
-    import land
 
-    land.paint(root)
-    import town
+    def revisions():
+        return {
+            "/assets/" + p.relative_to(root).as_posix(): sha256(
+                p.read_bytes()
+            ).hexdigest()
+            for p in root.rglob("*.png")
+        }
 
-    town.paint(root)
-    import grove
-
-    grove.paint(root)
-    import actors
-
-    actors.paint(root)
-    import bestiary
-
-    bestiary.paint(root)
-    import effects
-
-    effects.paint(root)
+    # The equipment source passes also emit editable SVGs during the base build.
+    owners = {
+        "/assets/characters/weapon-evolution.png": "scripts/generate-weapon-evolution.py",
+        "/assets/characters/weapons.png": "scripts/generate-weapon-evolution.py",
+        "/assets/items/atlas.png": "scripts/generate-outfitters.py",
+        "/assets/items/outfitters.png": "scripts/generate-outfitters.py",
+    }
+    previous = revisions()
+    for module in (
+        land,
+        town,
+        grove,
+        actors,
+        bestiary,
+        effects,
+        plaza,
+        scenery,
+        lighting,
+    ):
+        module.paint(root)
+        if module is lighting:
+            lighting.overview(stage)
+        current = revisions()
+        for path, digest in current.items():
+            if previous.get(path) != digest:
+                owners[path] = "art/v2/" + module.__name__ + ".py"
+        previous = current
     validate(root)
+    manifest = stage / "art/v2/sources.json"
+    manifest.parent.mkdir(parents=True, exist_ok=True)
+    manifest.write_text(
+        json.dumps({"version": 2, "sources": owners}, indent=2, sort_keys=True) + "\n"
+    )

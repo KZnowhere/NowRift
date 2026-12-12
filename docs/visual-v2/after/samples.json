@@ -1,0 +1,121 @@
+[
+  {
+    "name": "rift-heaven",
+    "width": 1280,
+    "height": 900,
+    "sceneFps": 60.2,
+    "lights": 10,
+    "fps": 59.9,
+    "p95": 16.700000000000728,
+    "sprites": 82,
+    "textureBytes": 31900436
+  },
+  {
+    "name": "central",
+    "width": 1280,
+    "height": 900,
+    "sceneFps": 59.9,
+    "lights": 12,
+    "fps": 59.5,
+    "p95": 16.799999999999272,
+    "sprites": 117,
+    "textureBytes": 31900436
+  },
+  {
+    "name": "central-mobile",
+    "width": 390,
+    "height": 844,
+    "sceneFps": 60.1,
+    "lights": 9,
+    "fps": 59.8,
+    "p95": 16.799999999999272,
+    "sprites": 113,
+    "textureBytes": 31900436
+  },
+  {
+    "name": "north",
+    "width": 1280,
+    "height": 900,
+    "sceneFps": 60.2,
+    "lights": 22,
+    "fps": 59.9,
+    "p95": 16.700000000000728,
+    "sprites": 108,
+    "textureBytes": 21713708
+  },
+  {
+    "name": "north-mobile",
+    "width": 390,
+    "height": 844,
+    "sceneFps": 60.1,
+    "lights": 22,
+    "fps": 59.7,
+    "p95": 16.799999999999272,
+    "sprites": 81,
+    "textureBytes": 21713708
+  },
+  {
+    "name": "northeast",
+    "width": 1280,
+    "height": 900,
+    "sceneFps": 60.2,
+    "lights": 22,
+    "fps": 59.9,
+    "p95": 16.700000000004366,
+    "sprites": 103,
+    "textureBytes": 21668180
+  },
+  {
+    "name": "northeast-mobile",
+    "width": 390,
+    "height": 844,
+    "sceneFps": 60.3,
+    "lights": 21,
+    "fps": 60,
+    "p95": 16.700000000004366,
+    "sprites": 90,
+    "textureBytes": 21668180
+  },
+  {
+    "name": "south",
+    "width": 1280,
+    "height": 900,
+    "sceneFps": 60.2,
+    "lights": 22,
+    "fps": 59.9,
+    "p95": 16.700000000004366,
+    "sprites": 106,
+    "textureBytes": 21665676
+  },
+  {
+    "name": "south-mobile",
+    "width": 390,
+    "height": 844,
+    "sceneFps": 60.3,
+    "lights": 22,
+    "fps": 60,
+    "p95": 16.799999999995634,
+    "sprites": 88,
+    "textureBytes": 21665676
+  },
+  {
+    "name": "combat",
+    "width": 1280,
+    "height": 900,
+    "sceneFps": 60.3,
+    "fps": 59.9,
+    "p95": 16.700000000000728,
+    "effects": 58,
+    "enemies": 150
+  },
+  {
+    "name": "combat-mobile",
+    "width": 390,
+    "height": 844,
+    "sceneFps": 60.1,
+    "fps": 59.8,
+    "p95": 16.799999999999272,
+    "effects": 53,
+    "enemies": 150
+  }
+]

@@ -176,6 +176,11 @@ function definition(source: (typeof ASSET_SOURCES)[number]): PixelAsset {
       category = "terrain";
       frameWidth = frameHeight = 16;
       pivot = [0, 0];
+    } else if (name === "city-lights") {
+      kind = "spritesheet";
+      frameWidth = frameHeight = 64;
+      category = "vfx";
+      pivot = [0.5, 0.5];
     } else if (name === "city-props" || name === "city-fx") {
       kind = "spritesheet";
       category = name === "city-fx" ? "vfx" : "prop";
@@ -225,7 +230,7 @@ function definition(source: (typeof ASSET_SOURCES)[number]): PixelAsset {
       frameWidth = frameHeight = source.height;
       category =
         asset === "boss" ? "boss" : asset === "player" ? "character" : "enemy";
-      pivot = [0.5, 0.75];
+      pivot = asset === "player" ? [0.5, 0.75] : [0.5, 0.5];
       scale = 2;
       animations = {
         idle: { frames: asset === "player" ? [0] : [0, 8], fps: 3, loop: true },

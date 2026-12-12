@@ -2,7 +2,7 @@
 import { chromium, expect, type Page } from "@playwright/test";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { existsSync } from "node:fs";
-import { enterCity, placeCity } from "../e2e/helpers/city";
+import { cityStation, enterCity, placeCity } from "../e2e/helpers/city";
 import { waitForHavenInput } from "../e2e/helpers/haven";
 import { regionalCity } from "../src/game/world/regional-city";
 import type { RegionId } from "../src/game/world/regions";
@@ -19,6 +19,10 @@ async function shoot(page: Page, name: string, benchmark = false) {
   console.log(name);
   if (!benchmark || !process.env.MEASURE) return;
   const metrics = await page.evaluate(async () => {
+    const firstFrame =
+      window.__NOWRIFT_HAVEN__?.city().renderFrames ??
+      window.__NOWRIFT_TEST__?.metrics?.().frames ??
+      0;
     const start = performance.now(),
       gaps: number[] = [];
     let last = start;
@@ -29,7 +33,12 @@ async function shoot(page: Page, name: string, benchmark = false) {
     } while (last - start < 3000);
     const city = window.__NOWRIFT_HAVEN__?.city(),
       fx = window.__NOWRIFT_TEST__?.vfx?.();
+    const finalFrame =
+      city?.renderFrames ?? window.__NOWRIFT_TEST__?.metrics?.().frames ?? 0;
     return {
+      sceneFps:
+        Math.round(((finalFrame - firstFrame) * 10000) / (last - start)) / 10,
+      lights: city?.lights,
       fps: Math.round((gaps.length * 10000) / (last - start)) / 10,
       p95: gaps.sort((a, b) => a - b)[Math.floor(gaps.length * 0.95)],
       sprites: city?.visibleSprites,
@@ -172,6 +181,27 @@ async function main() {
         () => window.__NOWRIFT_TEST__!.state().hazards.length > 0,
       );
       await shoot(run, "guardian");
+      await run.close();
+
+      const trip = await open();
+      await trip.goto("/");
+      await trip
+        .getByRole("button", { name: "Practice & legacy tools", exact: true })
+        .click();
+      await enterCity(trip);
+      await cityStation(trip, "portal");
+      await trip
+        .getByRole("button", { name: "Confirm travel", exact: true })
+        .click();
+      await expect(trip.locator(".game-state")).toContainText("LIVE RUN", {
+        timeout: 15000,
+      });
+      await expect(trip.locator(".rift-transition")).toHaveCount(0);
+      await trip.keyboard.down("a");
+      await trip.waitForTimeout(480);
+      await trip.keyboard.up("a");
+      await shoot(trip, "expedition");
+      await trip.close();
     }
     if (errors.length) throw new Error(errors.join("\n"));
   } finally {

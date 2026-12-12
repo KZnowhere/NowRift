@@ -68,8 +68,10 @@ export class CombatVfx {
             def.frameStart,
           );
         const rise = def.motion === "rise" ? -t * 16 : 0;
+        const frame = vfxFrame(event);
+        if (image.texture.key !== key) image.setTexture(key, frame);
+        else if (Number(image.frame.name) !== frame) image.setFrame(frame);
         image
-          .setTexture(key, vfxFrame(event))
           .setVisible(true)
           .setAlpha(alpha)
           .setOrigin(def.origin[0], def.origin[1]);

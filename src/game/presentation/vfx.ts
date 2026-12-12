@@ -164,7 +164,7 @@ export const skillVisuals: Record<
 };
 const critical = { ...VFX.spark, frameStart: 8, tint: false, scale: 1.3 };
 export const effectDefinition = (event: Feedback) =>
-  event.kind === "spark" && event.important
+  event.kind === "spark" && event.important && event.stage === "impact"
     ? critical
     : event.skill && event.stage
       ? skillVisuals[event.skill][event.stage]
@@ -180,7 +180,7 @@ export function effectTexture(event: Feedback, world: WorldId) {
     return "pixel-vfx-" + world;
   if (
     (event.skill === "sweep" && event.stage === "release") ||
-    (event.kind === "spark" && event.important)
+    (event.kind === "spark" && event.important && event.stage === "impact")
   )
     return "pixel-vfx-glaive";
   return "pixel-vfx-" + effectDefinition(event).family;

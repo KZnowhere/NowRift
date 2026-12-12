@@ -567,6 +567,15 @@ def actor(world, k, f):
     return im
 
 
+def hit_flash(im):
+    # Phaser Canvas has no GPU tint. Lift the sunlit planes but keep the
+    # silhouette and the transparency of every pixel, including ground shade.
+    c = Image.new("RGBA", im.size, "#ffedbd")
+    mask = im.convert("L").point(lambda v: min(118, max(0, (v - 30) * 2)))
+    c.putalpha(im.getchannel("A"))
+    return Image.composite(c, im, mask)
+
+
 def paint(root):
     for world in species:
         folder = root / "worlds" / world
@@ -600,7 +609,12 @@ def paint(root):
             )
         for k, name in enumerate(names):
             size = 64 if k == 5 else 32
-            atlas = sheet(size, size, 10, 1, lambda f, _: actor(world, k, f))
+
+            def cell(f, _):
+                sprite = actor(world, k, f)
+                return hit_flash(sprite) if f == 5 else sprite
+
+            atlas = sheet(size, size, 10, 1, cell)
             save(root / "worlds" / world, name, atlas)
             if world == "forest":
                 save(root / "forest", name, atlas)

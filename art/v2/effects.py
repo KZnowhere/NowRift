@@ -166,6 +166,10 @@ def burst(d, t, c, style, impact):
         s = r * (0.72 if i % 2 else 0.98)
         x, y = polar(s, a)
         if style == "fire":
+            if impact:
+                # Burning wisps coil upward. The explosion expands radially.
+                x, y = polar(s * 0.72, a + t * 0.21)
+                y -= t
             h = min(y, p + (i % 3) * 2)
             w = min(2, p)
             d.polygon(
@@ -271,7 +275,39 @@ def bolt(biome, k, t):
     return im
 
 
+def mote(i, _):
+    """Eight baked colors for Canvas. Match PARTICLE_COLORS in scenes.ts."""
+    im, d = canvas(4, 4)
+    colors = (
+        "#b7edcb",
+        "#ffb369",
+        "#b5f1ec",
+        "#f19a8b",
+        "#ffe09b",
+        "#a2bcd3",
+        "#bbd397",
+        "#e9cf82",
+    )
+    forms = (
+        "..23.233132..1..",
+        "...2.123.323.11.",
+        ".2..2322.32..2..",
+        "23..232..12...1.",
+        "..2..32.2332..2.",
+        "..3..322122.1...",
+        ".23.233212...1..",
+        "...2.132132.1...",
+    )
+    for j, n in enumerate(forms[i]):
+        if n != ".":
+            d.point(
+                (j % 4, j // 4), ["", colors[i] + "80", colors[i], "#fff3cf"][int(n)]
+            )
+    return im
+
+
 def paint(root):
+    save(root, "forest/particles", sheet(4, 4, 8, 1, mote))
     for k in PALETTES:
         save(
             root, "pixel/skills/" + k, sheet(48, 48, 8, 2, lambda x, y: frame(k, x, y))

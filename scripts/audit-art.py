@@ -22,8 +22,12 @@ console.log(JSON.stringify([ASSETS,REGION_IDS.map(id=>[id,regionalCity(id)])]));
 )
 index = {a["path"]: a for a in assets}
 used = set()
+manifest = Path("art/v2/sources.json")
+sources = json.loads(manifest.read_text())["sources"] if manifest.exists() else {}
 for region, city in cities:
     names = ["city-tiles", "city-fx", "city-props", "city-trees", "city-residents"]
+    if sources:
+        names.extend(["city-lights", "understory"])
     names += [
         obj["art"]
         for kind in ["landmarks", "structures", "arcades", "props"]
@@ -108,7 +112,7 @@ def audit(a):
         )
         kind = (
             "vegetation"
-            if "tree" in n
+            if "tree" in n or n == "understory"
             else "tileset"
             if n == "city-tiles"
             else "map"
@@ -196,6 +200,14 @@ with (folder / "inventory.csv").open("w") as fh:
     )
     for a in assets:
         kind, src, user, review = audit(a)
+        if a["path"] in sources:
+            src = sources[a["path"]]
+            if src.endswith("/plaza.py") and a["key"] == "haven-city-props":
+                src = "art/v2/town.py + " + src
+            if a["key"] == "haven-terrain":
+                user = "service worker / offline poster"
+            if a["key"] == "haven-city-lights":
+                review = "attach native sockets and cap the visible pool"
         dup = seen.setdefault(a["sha256"], a["path"])
         production = (
             "layered animated"
@@ -215,6 +227,8 @@ with (folder / "inventory.csv").open("w") as fh:
             if review.startswith(("retain", "preserve"))
             else "refine"
         )
+        if a["path"] in sources and status not in ("unused", "fallback"):
+            status = "V2"
         out.writerow(
             [
                 "public" + a["path"],
@@ -266,7 +280,7 @@ with (folder / "inventory.csv").open("w") as fh:
                 else "image master"
                 if landing
                 else "procedural SVG",
-                "keep" if landing else "refine",
+                "keep" if landing else "V2" if sources else "refine",
                 "retain provenance" if landing else "synchronise atlas",
                 "",
             ]

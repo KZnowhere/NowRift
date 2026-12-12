@@ -93,3 +93,23 @@ export function groundCover(data: Terrain) {
   }
   return rows;
 }
+
+type Point = { x: number; y: number };
+/** An approaching boss can be wider than the tree trunk. Fade the entire
+ * crown as soon as it covers the centre or either shoulder. */
+export function hidesActor(
+  tree: Point & { displayWidth: number; displayHeight: number },
+  player: Point,
+  boss?: Point,
+) {
+  const half = tree.displayWidth * 0.48;
+  return (
+    (tree.y > player.y &&
+      tree.y - player.y < tree.displayHeight &&
+      Math.abs(tree.x - player.x) < half) ||
+    (!!boss &&
+      tree.y > boss.y &&
+      tree.y - boss.y < tree.displayHeight + 38 &&
+      Math.abs(tree.x - boss.x) < half + 40)
+  );
+}

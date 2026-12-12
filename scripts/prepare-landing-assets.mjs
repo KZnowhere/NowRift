@@ -28,13 +28,13 @@ const images = [
   },
   {
     name: "haven",
-    source: "docs/images/pixel-art/after-haven.png",
+    source: "docs/visual-v2/after/rift-heaven.png",
     crop: { left: 0, top: 130, width: 1280, height: 680 },
     width: 900,
   },
   {
     name: "story",
-    source: "docs/images/pixel-art/boss.png",
+    source: "docs/visual-v2/after/guardian.png",
     crop: { left: 240, top: 345, width: 900, height: 480 },
     width: 900,
   },
@@ -45,7 +45,7 @@ const images = [
   },
   {
     name: "progression",
-    source: "docs/images/pixel-art/layered-inventory.png",
+    source: "docs/visual-v2/after/wardrobe.png",
     crop: { left: 38, top: 430, width: 1200, height: 648 },
     width: 900,
   },

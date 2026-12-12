@@ -1,4 +1,6 @@
-import { readFileSync, readdirSync } from "node:fs";
+import art from "../art/v2/sources.json";
+import atlas from "../public/assets/haven/city-atlas.json";
+import { readFileSync, readdirSync, existsSync } from "node:fs";
 import { resolve, relative } from "node:path";
 import { createHash } from "node:crypto";
 import {
@@ -11,6 +13,28 @@ import { WEAPONS } from "../src/game/content/forest";
 
 const publicRoot = resolve("public"),
   errors = validateManifest();
+for (const [path, source] of Object.entries(art.sources)) {
+  if (!pixelAsset(path) || !existsSync(source))
+    errors.push("Missing V2 artwork or generator: " + path + " → " + source);
+}
+for (const entry of [
+  atlas.tiles,
+  atlas.trees,
+  atlas.props,
+  atlas.residents,
+  atlas.effects,
+  atlas.lights,
+]) {
+  const a = pixelAsset("/assets/haven/" + entry.path);
+  if (
+    !a ||
+    a.frameCount !== entry.frames ||
+    a.columns !== entry.columns ||
+    a.frameWidth !== entry.cell[0] ||
+    a.frameHeight !== entry.cell[1]
+  )
+    errors.push("Incorrect city atlas metadata: " + entry.path);
+}
 for (const asset of ASSETS) {
   try {
     const data = readFileSync(resolve(publicRoot, "." + asset.path));

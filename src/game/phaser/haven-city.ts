@@ -1,5 +1,6 @@
 import { cityTiles, groundCover } from "../presentation/terrain";
 import Phaser from "phaser";
+import atlas from "../../../public/assets/haven/city-atlas.json";
 import mapData from "../../../public/assets/haven/city-map.json";
 import {
   CITY,
@@ -11,11 +12,13 @@ import {
 } from "../world/city";
 import { validPosition } from "../world/content";
 import type { Preferences } from "../../state/settings";
-import { onSceneEnd } from "./lifecycle";
+import { drawCityGround } from "./city-ground";
 import { regionalCity, type CityLayout } from "../world/regional-city";
 import { regionalTerrain } from "../world/regional-terrain";
 import type { RegionId } from "../world/regions";
 import type { QuestGiverStates } from "../quests/presentation";
+
+const sockets: Record<string, number[][]> = atlas.sockets;
 
 /** World presentation only. Economy, collisions, rewards and session ownership stay authoritative elsewhere. */
 export class HavenCity {
@@ -24,7 +27,7 @@ export class HavenCity {
   readonly landmarks = new Map<string, Phaser.GameObjects.Image>();
   private questMarkers = new Map<string, Phaser.GameObjects.Image>();
   private questStates: QuestGiverStates = {};
-  private maps: Phaser.Tilemaps.Tilemap[] = [];
+  private readonly tileLayers: number;
   private readonly cover: ReturnType<typeof groundCover>;
   private readonly plants: Phaser.GameObjects.Image[] = [];
   private trees: { image: Phaser.GameObjects.Image; variant: number }[] = [];
@@ -39,7 +42,9 @@ export class HavenCity {
   private blooms: Phaser.GameObjects.Image[] = [];
   private motes: Phaser.GameObjects.Graphics;
   private dark: Phaser.GameObjects.Graphics;
-  private light: Phaser.GameObjects.Graphics;
+  private readonly sources: { x: number; y: number; frame: number }[] = [];
+  private readonly lights: Phaser.GameObjects.Image[] = [];
+  private renderFrames = 0;
   private lastCull = 0;
   private culledView = { x: -1e9, y: -1e9, width: 0, height: 0 };
   private lastPaint = 0;
@@ -107,38 +112,14 @@ export class HavenCity {
       );
       texture.refresh();
     }
-    const depths = {
-      ground: -10000,
-      terrain: -9990,
-      structures: -9980,
-      foreground: -9970,
-      collision: -9960,
-    };
     const layers =
       region === "central"
         ? mapData.layers
         : regionalTerrain(this.layout, region).layers;
     const display = cityTiles(layers);
     this.cover = groundCover(display);
-    for (const [name, data] of Object.entries(display)) {
-      const map = scene.make.tilemap({ data, tileWidth: 16, tileHeight: 16 });
-      const set = map.addTilesetImage(
-        this.texture("city-tiles"),
-        this.texture("city-tiles"),
-        16,
-        16,
-        0,
-        0,
-      );
-      if (!set) throw new Error("Missing city tile atlas");
-      map
-        .createLayer(0, set, 0, 0)!
-        .setName(`city-${name}`)
-        .setScale(2)
-        .setDepth(depths[name as keyof typeof depths])
-        .setVisible(name !== "collision");
-      this.maps.push(map);
-    }
+    this.tileLayers = Object.keys(display).length;
+    drawCityGround(scene, this.texture("city-tiles"), display);
     const masonry = scene.add.graphics().setDepth(-9950);
     for (const wall of this.layout.boundaries)
       masonry
@@ -209,13 +190,27 @@ export class HavenCity {
     }
     for (const prop of this.layout.props) {
       const tree = !prop.art && prop.frame >= 56;
+      const variant =
+        tree &&
+        this.scene.textures.exists("region-" + this.region + "-city-trees") &&
+        (Math.floor(prop.x / 32) + Math.floor(prop.y / 32)) % 5 === 0
+          ? 3
+          : prop.frame - 56;
       const image = this.image(
         prop.x,
         prop.y,
         "haven-" + (prop.art ?? (tree ? "city-trees" : "city-props")),
-        tree ? (prop.frame - 56) * 4 : prop.frame,
+        tree ? variant * 4 : prop.frame,
       );
-      if (tree) this.trees.push({ image, variant: prop.frame - 56 });
+      if (tree) this.trees.push({ image, variant });
+      if (prop.light) {
+        const pole = prop.frame === 1 || prop.frame === 35;
+        this.sources.push({
+          x: prop.x + (pole ? 16 : 0),
+          y: prop.y - (pole ? 64 : 43),
+          frame: prop.light === "rift" ? 3 : prop.light === "fire" ? 2 : 0,
+        });
+      }
       if (prop.ground) image.setDepth(-9940);
       if (prop.animate) this.sceneryLoops.push({ image, frames: prop.animate });
     }
@@ -270,8 +265,6 @@ export class HavenCity {
     ).setVisible(false);
     this.motes = scene.add.graphics().setDepth(60000);
     this.dark = scene.add.graphics().setDepth(1e7);
-    this.light = scene.add.graphics().setDepth(1e7 + 1);
-    onSceneEnd(scene, () => this.maps.forEach((map) => map.destroy()));
   }
   private texture(art: string) {
     const key = `region-${this.region}-${art}`;
@@ -288,6 +281,9 @@ export class HavenCity {
       .setOrigin(0.5, 1)
       .setScale(2)
       .setDepth(y);
+    // Light attachment points come from the same production pass as the facade.
+    for (const [frame, dx, dy] of sockets[image.texture.key] ?? [])
+      this.sources.push({ frame, x: x + dx * 2, y: y + dy * 2 });
     this.sprites.push(image);
     return image;
   }
@@ -342,7 +338,7 @@ export class HavenCity {
     return {
       district: districtAt(position, this.layout.districts).id,
       lighting: { ...this.lighting },
-      tileLayers: this.maps.length,
+      tileLayers: this.tileLayers,
       sprites: this.sprites.length + this.plants.length,
       questMarkers: [...this.questMarkers].map(([id, image]) => ({
         id,
@@ -358,6 +354,8 @@ export class HavenCity {
       guardians: this.guardians,
       extractions: this.extractions,
       frames: this.frames,
+      renderFrames: this.renderFrames,
+      lights: this.lights.filter((l) => l.visible).length,
       effects: this.loops.map(({ image, kind }) => ({
         kind,
         frame: Number(image.frame.name),
@@ -390,6 +388,7 @@ export class HavenCity {
     };
   }
   update(time: number, position: Point, prefs: Preferences) {
+    this.renderFrames++;
     const clock = this.cameraTime ?? Date.now(),
       view = this.scene.cameras.main.worldView;
     if (time - this.lastClock > 100) {
@@ -441,16 +440,16 @@ export class HavenCity {
       for (; slot < this.plants.length; slot++)
         this.plants[slot].setVisible(false);
       for (const { image, kind } of this.loops)
-        image.setFrame(
-          kind * 8 +
-            (prefs.reducedEffects
-              ? 0
-              : Math.floor(time / (kind === 0 ? 110 : 170)) % 8),
-        );
+        if (image.visible)
+          image.setFrame(
+            kind * 8 +
+              (prefs.reducedEffects
+                ? 0
+                : Math.floor(time / (kind === 0 ? 110 : 170)) % 8),
+          );
       for (const { image, frames } of this.sceneryLoops)
-        image.setFrame(
-          prefs.reducedEffects ? 0 : Math.floor(time / 140) % frames,
-        );
+        if (image.visible)
+          image.setFrame(still ? 0 : Math.floor(time / 140) % frames);
       for (const { image, data } of this.residents) {
         const pose = npcPosition(data, prefs.reducedEffects ? 300_000 : clock);
         if (validPosition(pose, this.region))
@@ -511,46 +510,69 @@ export class HavenCity {
               360,
         );
     }
-    if (time - this.lastPaint < (prefs.quality === "low" ? 200 : 90)) return;
+    if (!jumped && time - this.lastPaint < (prefs.quality === "low" ? 200 : 90))
+      return;
     this.lastPaint = time;
-    this.dark
-      .clear()
-      .fillStyle(0x18233a, this.lighting.darkness)
-      .fillRect(view.x - 96, view.y - 96, view.width + 192, view.height + 192);
-    this.light.clear();
-    for (const prop of this.layout.props)
+    const { daylight, darkness } = this.lighting;
+    const dusk = 4 * daylight * (1 - daylight);
+    this.dark.clear();
+    if (darkness > 0.005)
+      this.dark
+        .fillStyle(0x151f41, darkness * 0.92)
+        .fillRect(
+          view.x - 96,
+          view.y - 96,
+          view.width + 192,
+          view.height + 192,
+        );
+    if (dusk > 0.05)
+      this.dark
+        .fillStyle(0xff9750, 0.09 * dusk)
+        .fillRect(
+          view.x - 96,
+          view.y - 96,
+          view.width + 192,
+          view.height + 192,
+        );
+    const low = prefs.quality === "low",
+      capLights = low ? 8 : prefs.quality === "medium" ? 22 : 38;
+    let slot = 0;
+    for (const { x, y, frame } of this.sources) {
       if (
-        prop.light &&
-        prop.x > view.left - 90 &&
-        prop.x < view.right + 90 &&
-        prop.y > view.top - 90 &&
-        prop.y < view.bottom + 90
-      ) {
-        const color = prop.light === "rift" ? 0x9edbce : 0xf2bd77,
-          alpha =
-            (prop.light === "fire" ? 0.16 : 0.12) *
-            (1 - this.lighting.daylight * 0.8);
-        this.light
-          .fillStyle(color, alpha * 0.3)
-          .fillCircle(prop.x + 12, prop.y - 46, 36)
-          .fillStyle(color, alpha)
-          .fillRect(prop.x + 7, prop.y - 54, 10, 16);
-      }
-    if (this.lighting.night)
-      for (const point of this.layout.windowLights)
-        if (
-          point.x > view.left &&
-          point.x < view.right &&
-          point.y > view.top &&
-          point.y < view.bottom
-        )
-          this.light
-            .fillStyle(0xf2c77d, 0.15)
-            .fillRect(point.x - 6, point.y - 8, 12, 16);
+        x < view.left - 64 ||
+        x > view.right + 64 ||
+        y < view.top - 64 ||
+        y > view.bottom + 64
+      )
+        continue;
+      const emission =
+        frame === 1
+          ? 0.72 * (1 - daylight)
+          : (frame === 0 ? 0.75 : 1) * (1 - daylight * 0.73);
+      if (emission < 0.05 || (low && frame === 0)) continue;
+      const flicker =
+        low || prefs.reducedEffects || frame === 1
+          ? 1
+          : 0.9 + 0.1 * Math.sin(Math.floor(time / 130) * 1.7 + x + 2 * y);
+      const image = (this.lights[slot] ??= this.scene.add
+        .image(0, 0, "haven-city-lights")
+        .setDepth(1e7 + 1));
+      image
+        .setVisible(true)
+        .setFrame(frame)
+        .setScale(frame === 0 ? 1 : frame === 1 ? 1.5 : 2)
+        .setPosition(x, y)
+        .setAlpha(emission * flicker * (0.56 + 0.44 * prefs.glow));
+      if (++slot === capLights) break;
+    }
+    for (; slot < this.lights.length; slot++)
+      this.lights[slot].setVisible(false);
     this.motes.clear();
     this.visibleMotes = 0;
     if (prefs.reducedEffects) return;
-    const cap = prefs.quality === "low" ? 18 : 72;
+    const cap = Math.round(
+      (low ? 18 : prefs.quality === "medium" ? 56 : 72) * prefs.particles,
+    );
     for (let i = 0; i < cap; i++) {
       const d = this.layout.districts[i % this.layout.districts.length],
         x = Math.round(

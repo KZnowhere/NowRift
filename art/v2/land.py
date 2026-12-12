@@ -256,8 +256,10 @@ def wilderness(world):
         }[world]
     )
 
+    columns = 10
+
     def cell(x, y):
-        i = x + y * 8
+        i = x + y * columns
         material = i // 20
         variant = i % 20
         mask = max(0, variant - 4)
@@ -278,7 +280,7 @@ def wilderness(world):
             im.alpha_composite(border(32, mask, g, grass=True))
         return im
 
-    return sheet(32, 32, 10, 6, cell)
+    return sheet(32, 32, columns, 6, cell)
 
 
 def paint(root):

@@ -129,7 +129,7 @@ export class HavenScene extends Phaser.Scene {
     this.staticSprites = this.city.sprites;
     if (this.startData.milestones)
       this.city.setMilestones(this.startData.milestones);
-    this.ring = this.add.graphics().setDepth(1e5);
+    this.ring = this.add.graphics().setDepth(-9930);
     this.ambience = this.add.graphics().setDepth(691);
     this.stick = this.add.graphics().setScrollFactor(0).setDepth(1e6);
     this.rig = new CharacterRig(this, 1.6);

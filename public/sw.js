@@ -1,5 +1,5 @@
 /* NowRift Phase 4 — same-origin app-shell cache; no backend data or login. */
-const VERSION = "nowrift-pwa-v21-gameplay-qol";
+const VERSION = "nowrift-pwa-v22-riverlight";
 const CORE_CACHE = VERSION + "-core";
 const ASSET_CACHE = VERSION + "-assets";
 const CORE_URLS = [
@@ -9,6 +9,16 @@ const CORE_URLS = [
   "/assets/characters/weapons.png",
   "/assets/characters/weapon-evolution.png",
   "/assets/haven/terrain.png",
+  "/assets/haven/city-lights.png",
+  "/assets/pixel/skills/fire.png",
+  "/assets/pixel/skills/frost.png",
+  "/assets/pixel/skills/physical.png",
+  "/assets/pixel/skills/lightning.png",
+  "/assets/pixel/skills/impact.png",
+  "/assets/pixel/skills/nature.png",
+  "/assets/pixel/skills/arcane.png",
+  "/assets/pixel/skills/forest.png",
+  "/assets/pixel/skills/glaive.png",
   "/assets/haven/fountain.png",
   "/assets/haven/forge.png",
   "/assets/haven/workshop.png",
@@ -143,15 +153,20 @@ self.addEventListener("message", (event) => {
   if (event.data?.type === "WARM_ASSETS" && Array.isArray(event.data.urls)) {
     event.waitUntil(
       (async () => {
-        const cache = await caches.open(ASSET_CACHE);
+        const [core, assets] = await Promise.all([
+          caches.open(CORE_CACHE),
+          caches.open(ASSET_CACHE),
+        ]);
         await Promise.allSettled(
-          event.data.urls
-            .slice(0, 100)
-            .filter((input) => {
-              const url = typeof input === "string" ? localUrl(input) : null;
-              return url && (url.pathname.startsWith("/_next/static/") || url.pathname.startsWith("/assets/"));
-            })
-            .map((url) => cacheUrl(cache, url)),
+          event.data.urls.slice(0, 100).map(async (input) => {
+            const url = typeof input === "string" ? localUrl(input) : null;
+            if (!url) return;
+            const chunk = url.pathname.startsWith("/_next/static/");
+            if (!chunk && !url.pathname.startsWith("/assets/")) return;
+            // Match the fetch handler, including on the first uncontrolled visit.
+            const cache = chunk ? assets : core;
+            if (!(await cache.match(url.href))) await cacheUrl(cache, url.href);
+          }),
         );
       })(),
     );

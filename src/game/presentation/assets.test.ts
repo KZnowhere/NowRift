@@ -104,3 +104,37 @@ test("reject inconsistent directional strips, pivots and frame rates", () => {
     ]),
   ).toHaveLength(3);
 });
+
+test("every light uses a valid mask and fits its native facade", async () => {
+  const { default: atlas } = await import(
+    "../../../public/assets/haven/city-atlas.json"
+  );
+  expect(pixelAsset("haven-city-lights")?.frameCount).toBe(atlas.lights.frames);
+  for (const [texture, points] of Object.entries(atlas.sockets)) {
+    const asset = pixelAsset(texture)!;
+    expect(asset, texture).toBeDefined();
+    for (const [frame, x, y] of points) {
+      expect(frame >= 0 && frame < atlas.lights.frames).toBe(true);
+      expect(Math.abs(x)).toBeLessThan(asset.frameWidth / 2);
+      expect(-y).toBeGreaterThan(0);
+      expect(-y).toBeLessThan(asset.frameHeight);
+    }
+  }
+});
+
+test("the offline starter includes its expedition effects, canopy and portal", () => {
+  const worker = readFileSync(resolve("public/sw.js"), "utf8");
+  const core = worker.match(/const CORE_URLS = (\[[\s\S]*?\]);/)![1];
+  const urls = new Set(
+    Array.from(core.matchAll(/"(\/assets\/[^"]+)"/g), (m) => m[1]),
+  );
+  for (const path of [
+    ...assetsForScene("forest").map((a) => a.path),
+    "/assets/regions/south/city-trees.png",
+    "/assets/haven/portal.png",
+  ])
+    expect(urls.has(path), path).toBe(true);
+  for (const path of urls) {
+    if (path.endsWith(".png")) expect(pixelAsset(path), path).toBeDefined();
+  }
+});

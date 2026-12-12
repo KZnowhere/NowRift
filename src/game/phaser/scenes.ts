@@ -1,3 +1,4 @@
+import { hidesActor } from "../presentation/terrain";
 import { attachMovementInput } from "../input/keyboard";
 import { CombatClock, COMBAT_SPEEDS } from "../simulation-clock";
 import { keyHint } from "../input/bindings";
@@ -107,7 +108,8 @@ export class PreloadScene extends Phaser.Scene {
     );
     this.load.once("complete", () => warmSceneAssets(queued));
     // Farming portal uses the hub portal art in a combat world.
-    this.load.image("haven-rift", "/assets/haven/portal.png");
+    if (selected !== "haven")
+      this.load.image("haven-rift", "/assets/haven/portal.png");
     this.load.on("progress", (value: number) => bridge.emit("loading", value));
     this.load.on("loaderror", (file: Phaser.Loader.File) =>
       bridge.emit(
@@ -117,16 +119,19 @@ export class PreloadScene extends Phaser.Scene {
     );
   }
   create() {
+    const inTown = this.registry.get("world") === "haven";
     // Procedural fallback uses a readable miniature sprite, never a broken-image dependency.
-    for (const key of [
-      ...SHEETS,
-      "icons",
-      "projectiles",
-      "particles",
-      "ground",
-      "tree",
-      "rock",
-    ])
+    for (const key of inTown
+      ? ["player", "icons", "projectiles"]
+      : [
+          ...SHEETS,
+          "icons",
+          "projectiles",
+          "particles",
+          "ground",
+          "tree",
+          "rock",
+        ])
       if (!this.textures.exists(key)) {
         const texture = this.textures.createCanvas(key, 32, 32);
         if (!texture) continue;
@@ -182,7 +187,10 @@ class ForestRenderer {
     this.accents = scene.add.graphics().setDepth(6100);
     this.world = g?.campaign?.world.id ?? "forest";
     this.skin = g?.campaign ? g.campaign.world.id + "-" : "";
-    if (g?.campaign) buildWorld(scene, g.campaign, g.player);
+    if (g?.campaign)
+      buildWorld(scene, g.campaign, g.player, () =>
+        g.enemies.find((e) => e.kind === "boss"),
+      );
     else {
       scene.add
         .tileSprite(
@@ -261,11 +269,10 @@ class ForestRenderer {
       image = this.scene.add.image(0, 0, key, frame);
       pool.push(image);
     }
-    return image
-      .setTexture(key, frame)
-      .setVisible(true)
-      .setAlpha(1)
-      .clearTint();
+    if (image.texture.key !== key) image.setTexture(key, frame);
+    else if (Number(image.frame.name) !== frame) image.setFrame(frame);
+    if (image.isTinted) image.clearTint();
+    return image.setVisible(true).setAlpha(1);
   }
   trim(pool: { setVisible: (v: boolean) => unknown }[], length: number) {
     for (let i = length; i < pool.length; i++) pool[i].setVisible(false);
@@ -341,14 +348,13 @@ class ForestRenderer {
         (camera.height / 2) * (1 - 1 / camera.zoom),
       )
       .setDisplaySize(camera.width / camera.zoom, camera.height / camera.zoom);
-    for (const tree of this.treeCrowns)
-      tree.setAlpha(
-        tree.y > g.player.y &&
-          tree.y - g.player.y < 130 &&
-          Math.abs(tree.x - g.player.x) < 54
-          ? 0.28
-          : 1,
-      );
+    if (this.treeCrowns.length) {
+      const boss = g.bossSpawned
+        ? g.enemies.find((e) => e.kind === "boss")
+        : undefined;
+      for (const tree of this.treeCrowns)
+        tree.setAlpha(hidesActor(tree, g.player, boss) ? 0.28 : 1);
+    }
     const attack = Math.max(0, (g.player.attackUntil ?? 0) - g.time);
     this.rig.update({
       x: g.player.x,
@@ -379,7 +385,9 @@ class ForestRenderer {
       reduced,
       lowQuality: prefs.quality === "low",
     });
-    this.light.setAlpha(0.7 + prefs.glow * 0.3);
+    this.light.setAlpha(
+      prefs.quality === "low" ? 0.46 : 0.59 + prefs.glow * 0.31,
+    );
     const accent = this.accents.clear();
     const charge = 1 - Math.max(0, g.weapon.cooldown) / g.weapon.delay;
     if (charge > 0.72 && g.phase === "playing") {
@@ -465,8 +473,9 @@ class ForestRenderer {
         .setScale(2)
         .setDepth(e.y)
         .setFlipX(e.x > g.player.x);
-      if ((e.hit ?? 0) > 0) image.setTint(0xf6e6bc).setTintFill();
-      else if ((e.slow ?? 0) > 0) {
+      // Frame 5 carries the flash in Canvas2D. A pose that warns of an
+      // imminent strike takes precedence over the hit flash.
+      if ((e.hit ?? 0) <= 0 && (e.slow ?? 0) > 0) {
         image.setTint(0xa4e2ed);
         if (
           statusCount < (prefs.quality === "low" ? 24 : 64) &&
@@ -570,6 +579,12 @@ class ForestRenderer {
     i = 0;
     let deaths = 0;
     for (const t of g.texts) {
+      if (
+        t.kind !== "pulse" &&
+        (Math.abs(t.x - view.centerX) > view.width / 2 + 96 ||
+          Math.abs(t.y - view.centerY) > view.height / 2 + 96)
+      )
+        continue;
       if (t.kind === "pulse") {
         // Cosmetic aftershocks sit below strikes, hostile shots and warnings.
         accent.lineStyle(
