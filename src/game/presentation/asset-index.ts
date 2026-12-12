@@ -2398,8 +2398,8 @@ export const ASSET_SOURCES = [
     path: "/assets/forest/ground.png",
     width: 256,
     height: 256,
-    bytes: 1789,
-    sha256: "216095f9dbdee20a7efbb1598cce3c90d5f0a8fba8e978c6521ab0dec9960ade",
+    bytes: 7161,
+    sha256: "5900cdb242d30077dc9262a08c1c7b56877bb43745c0afbad72789c0c10db04e",
   },
   {
     path: "/assets/forest/icons.png",
@@ -2691,9 +2691,9 @@ export const ASSET_SOURCES = [
   {
     path: "/assets/haven/city-tiles.png",
     width: 128,
-    height: 160,
-    bytes: 3650,
-    sha256: "0291a226a32f6af458efdf2cbdbc5230c092419cb8cae7ffc8dad2f921db41b7",
+    height: 256,
+    bytes: 5617,
+    sha256: "794e1bde422beab0ea36a020b23af2f56737ff45def9208495ff440904b84712",
   },
   {
     path: "/assets/haven/city-trees.png",
@@ -3118,9 +3118,9 @@ export const ASSET_SOURCES = [
   {
     path: "/assets/regions/north/city-tiles.png",
     width: 128,
-    height: 160,
-    bytes: 2804,
-    sha256: "0d4caae893839a4930e9edea9a3da048ad8b5a9260077a7f77e7b8ee9d4893e7",
+    height: 256,
+    bytes: 5645,
+    sha256: "86ecbd9670873f821851dbb440dfce68010f22ec725d73808067f5e739bd8aee",
   },
   {
     path: "/assets/regions/north/city-trees.png",
@@ -3230,9 +3230,9 @@ export const ASSET_SOURCES = [
   {
     path: "/assets/regions/northeast/city-tiles.png",
     width: 128,
-    height: 160,
-    bytes: 2708,
-    sha256: "6593e028459945dce23b9aa94475e06e5e65ecc4eaee5ffab1011b862fc4f4ed",
+    height: 256,
+    bytes: 5343,
+    sha256: "6332dc71fc246e912fed38c44e54bad2797d91626014d76b940bab81e2696611",
   },
   {
     path: "/assets/regions/northeast/city-trees.png",
@@ -3335,9 +3335,9 @@ export const ASSET_SOURCES = [
   {
     path: "/assets/regions/south/city-tiles.png",
     width: 128,
-    height: 160,
-    bytes: 2751,
-    sha256: "2bdf582857cb2379d78e9b43af633408379ec730802b3ecad1be616e2b3dc503",
+    height: 256,
+    bytes: 5620,
+    sha256: "5e27698c02e6a03ee19052708c3053bc8c74fce5ac90594fdf155b7bbee5271d",
   },
   {
     path: "/assets/regions/south/city-trees.png",
@@ -3432,10 +3432,10 @@ export const ASSET_SOURCES = [
   },
   {
     path: "/assets/worlds/desert/tiles.png",
-    width: 96,
-    height: 32,
-    bytes: 549,
-    sha256: "2e68f87e03b679cde5f2500d19efb417c3125661678ce5b0e991f1ac95ea36b2",
+    width: 320,
+    height: 192,
+    bytes: 8622,
+    sha256: "7f02dbb79eb7775b04c7e9071f39027379d5d68897f49b908a7bd7d27b309ff6",
   },
   {
     path: "/assets/worlds/desert/tree.png",
@@ -3509,10 +3509,10 @@ export const ASSET_SOURCES = [
   },
   {
     path: "/assets/worlds/forest/tiles.png",
-    width: 96,
-    height: 32,
-    bytes: 1288,
-    sha256: "d6699fa799a10180f455bcf25b87efbc20804eb37a49cd3f0ea26fd6adb94524",
+    width: 320,
+    height: 192,
+    bytes: 8774,
+    sha256: "e0daf3d05dbb19329330217b7356d67e39a4073b006b68d7c0c8b6f46030b494",
   },
   {
     path: "/assets/worlds/forest/tree.png",
@@ -3586,10 +3586,10 @@ export const ASSET_SOURCES = [
   },
   {
     path: "/assets/worlds/frozen/tiles.png",
-    width: 96,
-    height: 32,
-    bytes: 1140,
-    sha256: "102e94a75839dc34bcc1c8f95210cbe917f665767671347e1989b7d88946fb55",
+    width: 320,
+    height: 192,
+    bytes: 9907,
+    sha256: "03fd73f48dd5b49f8c9356c62909672e18e23ef57b9cb67c5d6f411d13362c3f",
   },
   {
     path: "/assets/worlds/frozen/tree.png",
@@ -3663,10 +3663,10 @@ export const ASSET_SOURCES = [
   },
   {
     path: "/assets/worlds/infernal/tiles.png",
-    width: 96,
-    height: 32,
-    bytes: 1209,
-    sha256: "05aca5abb760144a1f633a98e84138c8323c6e4c4c9cc5701be99107186eefc5",
+    width: 320,
+    height: 192,
+    bytes: 9644,
+    sha256: "6df20892f87f05c24f7486e0d326513dfed07be81f433258c409b558d4081bc8",
   },
   {
     path: "/assets/worlds/infernal/tree.png",

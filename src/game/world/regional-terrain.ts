@@ -41,7 +41,10 @@ export function regionalTerrain(city: CityLayout, region: RegionId) {
         Array.from({ length: rows }, () => Array<number>(columns).fill(-1)),
       ],
     ),
-  );
+  ) as Record<
+    "ground" | "terrain" | "structures" | "foreground" | "collision",
+    number[][]
+  >;
   for (let y = 0; y < rows; y++)
     for (let x = 0; x < columns; x++) {
       const px = x * 32 + 16,

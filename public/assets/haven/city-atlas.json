@@ -7,7 +7,12 @@
       16
     ],
     "columns": 8,
-    "frames": 80
+    "frames": 128,
+    "edgeOffsets": {
+      "bank": 80,
+      "verge": 96,
+      "kerb": 112
+    }
   },
   "props": {
     "path": "city-props.png",

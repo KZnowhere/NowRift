@@ -1,3 +1,4 @@
+import { combatTiles } from "../presentation/terrain";
 import type Phaser from "phaser";
 import type { StageRuntime } from "../campaign/runtime";
 import { regionForWorld } from "../world/regions";
@@ -6,7 +7,7 @@ import { onSceneEnd } from "./lifecycle";
 export function buildWorld(scene: Phaser.Scene, c: StageRuntime) {
   const key = c.world.id + "-tiles";
   const map = scene.make.tilemap({
-    data: c.map.tiles,
+    data: combatTiles(c.map.tiles, c.seed),
     tileWidth: 32,
     tileHeight: 32,
   });

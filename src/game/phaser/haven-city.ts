@@ -1,3 +1,4 @@
+import { cityTiles } from "../presentation/terrain";
 import Phaser from "phaser";
 import mapData from "../../../public/assets/haven/city-map.json";
 import {
@@ -111,10 +112,11 @@ export class HavenCity {
       foreground: -9970,
       collision: -9960,
     };
-    for (const [name, data] of Object.entries(
-      (region === "central" ? mapData : regionalTerrain(this.layout, region))
-        .layers,
-    )) {
+    const layers =
+      region === "central"
+        ? mapData.layers
+        : regionalTerrain(this.layout, region).layers;
+    for (const [name, data] of Object.entries(cityTiles(layers))) {
       const map = scene.make.tilemap({ data, tileWidth: 16, tileHeight: 16 });
       const set = map.addTilesetImage(
         this.texture("city-tiles"),
