@@ -54,4 +54,7 @@ def finish(stage):
     import land
 
     land.paint(root)
+    import town
+
+    town.paint(root)
     validate(root)

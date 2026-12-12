@@ -215,14 +215,27 @@ export class HavenCity {
       if (prop.ground) image.setDepth(-9940);
       if (prop.animate) this.sceneryLoops.push({ image, frames: prop.animate });
     }
+    const forge = this.layout.landmarks.find((l) => l.kind === "blacksmith");
     for (const effect of this.layout.effects) {
+      // Attach the ember and smoke loops to the kiln and chimney in the new art.
+      const facade = forge && this.landmarks.get(forge.id);
+      const anchor =
+        forge && facade && Math.abs(effect.x - forge.x) < 160 && effect.kind < 2
+          ? effect.kind === 0
+            ? { x: forge.x + facade.width / 2, y: forge.y - 28, scale: 1 }
+            : {
+                x: forge.x - facade.width + 52,
+                y: forge.y - facade.height * 2 + 22,
+                scale: 2,
+              }
+          : effect;
       const image = this.image(
-        effect.x,
-        effect.y,
+        anchor.x,
+        anchor.y,
         "haven-city-fx",
         effect.kind * 8,
       )
-        .setScale(effect.scale)
+        .setScale(anchor.scale)
         .setDepth(effect.depth);
       this.loops.push({ image, kind: effect.kind });
     }

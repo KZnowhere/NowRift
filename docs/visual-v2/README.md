@@ -26,3 +26,7 @@ A clean baseline rebuild reproduced all 571 gameplay artifacts byte for byte. Th
 ## M03 | Ground and banks
 
 [Tile study](studies/terrain.png). Extended the existing 80 city cells by 48 transparent bank, grass and kerb masks, selected by north/east/south/west neighbours. City rendering reuses the structures layer. Wilderness atlases use 20 cells per material (four interiors and an edge-mask block) at the same 32 px grid. The adapter maps a copy of the campaign layout. Practice uses a 256 px repeat with clustered undergrowth. The serialized city map and simulation stay unchanged. Asset validation, typecheck and 28 city, region and terrain tests passed. The stylized atlas still uses its own symbol palette.
+
+## M04 | Towns and trades
+
+[Trade study](studies/towns.png). Rebuilt regional facades, stalls, service signs, balconies and annexes. The plaza now uses the same crystal motif as the gate and waypoints. Shop inventory still comes from the original landmark. Two extra stall variants per outlying region separate remedies and resources from clothing. The first forge screenshot showed fire hovering beside the new kiln, so the presentation now derives its position from the actual facade dimensions. The prop atlas retains its frame IDs, including unused spare cells. Reviewed the four cities in Phaser and ran 33 focused tests plus the asset checks.
