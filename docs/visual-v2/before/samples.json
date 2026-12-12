@@ -1,0 +1,101 @@
+[
+  {
+    "name": "rift-heaven",
+    "width": 1280,
+    "height": 900,
+    "fps": 60,
+    "p95": 16.700000000000728,
+    "sprites": 44,
+    "textureBytes": 21048508
+  },
+  {
+    "name": "central",
+    "width": 1280,
+    "height": 900,
+    "fps": 59.9,
+    "p95": 16.799999999999272,
+    "sprites": 58,
+    "textureBytes": 21048508
+  },
+  {
+    "name": "central-mobile",
+    "width": 390,
+    "height": 844,
+    "fps": 59.9,
+    "p95": 16.700000000000728,
+    "sprites": 59,
+    "textureBytes": 21048508
+  },
+  {
+    "name": "north",
+    "width": 1280,
+    "height": 900,
+    "fps": 60,
+    "p95": 16.700000000000728,
+    "sprites": 54,
+    "textureBytes": 19698020
+  },
+  {
+    "name": "north-mobile",
+    "width": 390,
+    "height": 844,
+    "fps": 59.3,
+    "p95": 16.700000000000728,
+    "sprites": 32,
+    "textureBytes": 19698020
+  },
+  {
+    "name": "northeast",
+    "width": 1280,
+    "height": 900,
+    "fps": 59.9,
+    "p95": 16.799999999999272,
+    "sprites": 53,
+    "textureBytes": 19652492
+  },
+  {
+    "name": "northeast-mobile",
+    "width": 390,
+    "height": 844,
+    "fps": 59.8,
+    "p95": 16.700000000004366,
+    "sprites": 42,
+    "textureBytes": 19652492
+  },
+  {
+    "name": "south",
+    "width": 1280,
+    "height": 900,
+    "fps": 60,
+    "p95": 16.80000000000291,
+    "sprites": 52,
+    "textureBytes": 19641796
+  },
+  {
+    "name": "south-mobile",
+    "width": 390,
+    "height": 844,
+    "fps": 59.9,
+    "p95": 16.700000000004366,
+    "sprites": 41,
+    "textureBytes": 19641796
+  },
+  {
+    "name": "combat",
+    "width": 1280,
+    "height": 900,
+    "fps": 59.9,
+    "p95": 16.800000000000182,
+    "effects": 53,
+    "enemies": 150
+  },
+  {
+    "name": "combat-mobile",
+    "width": 390,
+    "height": 844,
+    "fps": 59.9,
+    "p95": 16.700000000000728,
+    "effects": 53,
+    "enemies": 150
+  }
+]
