@@ -62,4 +62,7 @@ def finish(stage):
     import actors
 
     actors.paint(root)
+    import bestiary
+
+    bestiary.paint(root)
     validate(root)

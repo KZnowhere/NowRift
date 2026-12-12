@@ -38,3 +38,7 @@ A clean baseline rebuild reproduced all 571 gameplay artifacts byte for byte. Th
 ## M06 | Characters
 
 [Pose study](studies/actors.png). Repainted 327 modular sheets and the resident and Mara strips. Retained Mara's original braid, apron, brooch, skin and palette. All equipment still resolves through the saved appearance and weapon instances. Preview strips now use the actual frame list and joint positions, including reversed respawn. The old independent idle bob and a half-step rounding mismatch could slip the grip. The new pixel test samples 828 hand positions across three archetypes, three skin palettes, four directions and 23 held frames. Death frames hide the held layer. A clean rebuild, typecheck, all 70 presentation tests and the four-city and combat capture passed. NPC props are decorative and schedule data is unchanged.
+
+## M07 | Bestiary
+
+[Species](studies/enemies.png) · [Guardian strips](studies/bosses.png). Rebuilt all 20 named regional species, four guardians, practice aliases and the campaign preview compositions. Frame 8 breathes, 9 prepares, 4 releases, 5 recoils and 6–7 break apart. Enemy poses read attack and charge countdowns. A separate high-depth graphics pass still draws real hazard coordinates. Enemies outside the padded view skip sprite work. Combat captures, typecheck, asset validation and 148 presentation and campaign tests passed. Countdown sampling covers 1×, 2× and 4× at 30 Hz. The end-of-battle overlay can interrupt the final death animation.

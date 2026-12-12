@@ -226,8 +226,9 @@ function definition(source: (typeof ASSET_SOURCES)[number]): PixelAsset {
       pivot = [0.5, 0.75];
       scale = 2;
       animations = {
-        idle: { frames: [0], fps: 6, loop: true },
-        walk: { frames: [1, 2, 3], fps: 8, loop: true },
+        idle: { frames: asset === "player" ? [0] : [0, 8], fps: 3, loop: true },
+        windup: { frames: [9], fps: 10, loop: false },
+        walk: { frames: [1, 2, 3, 2], fps: 8, loop: true },
         attack: { frames: [4], fps: 12, loop: false },
         hit: { frames: [5], fps: 10, loop: false },
         death: { frames: [6, 7], fps: 9, loop: false },

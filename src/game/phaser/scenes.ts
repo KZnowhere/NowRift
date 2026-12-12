@@ -36,6 +36,7 @@ import {
   defaultAppearance,
   type CharacterAppearance,
 } from "../presentation/appearance";
+import { enemyPose } from "../presentation/enemy-pose";
 import { assetAnimationFrame, type AssetWorld } from "../presentation/assets";
 import { animationDuration } from "../presentation/animation";
 import { feedback } from "../feedback";
@@ -436,16 +437,12 @@ class ForestRenderer {
     let i = 0,
       statusCount = 0;
     for (const e of g.enemies) {
-      const pose =
-        (e.hit ?? 0) > 0
-          ? "hit"
-          : ((e.kind === "caster" || e.kind === "boss") &&
-                (e.attack ?? 9) < 0.25) ||
-              e.contact > 0.55
-            ? "attack"
-            : e.speed > 0
-              ? "walk"
-              : "idle";
+      if (
+        Math.abs(e.x - view.centerX) > view.width / 2 + 80 ||
+        Math.abs(e.y - view.centerY) > view.height / 2 + 80
+      )
+        continue;
+      const pose = enemyPose(e, !!g.campaign);
       const frame =
         e.missionTarget?.kind === "destructible"
           ? 32
@@ -566,12 +563,12 @@ class ForestRenderer {
       }
       if (t.kind === "death") {
         if (t.value === "player") continue; // The modular rig owns the real character death.
-        const key = t.value === "player" ? "player" : this.skin + t.value;
+        const key = this.skin + t.value;
         this.image(
           this.deaths,
           deaths++,
           key,
-          6 + Math.min(1, Math.floor(t.age / 0.23)),
+          assetAnimationFrame(key, "death", (220 * t.age) / t.life),
         )
           .setPosition(t.x, t.y)
           .setDepth(t.y + 3)
