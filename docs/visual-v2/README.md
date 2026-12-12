@@ -118,6 +118,16 @@ With **both 4× combat speed and 4× CPU throttling**, three M10 runs measured 3
 - All six campaign cases passed with the corrected art. These exercised every world across 40 normal missions and the Hard and Nightmare versions of stages 5 and 10, including boss phase changes.
 - After the atlas correction, expedition recovery, landing art and Free Mode gathering passed. During concurrent campaign testing the offline timed walk stopped at the courier's letter before reaching the portal. The same offline test then passed twice in isolation, with the original movement and assertions. The last three isolated 4× timing tests also passed. These are separate runs. The entire 162-test suite has not been rerun locally in a single pass on the final commit.
 
+### M10 follow-up | Town Map
+
+[Zoomed local map](after/town-map.png) · [Regional route](after/region-map.png) · [390 px touch layout](after/town-map-mobile.png)
+
+The [first M10 GitHub run](https://github.com/kzabCde/NowRift/actions/runs/49015699501) recorded 160 browser passes, one production-only skip and one failure. The sticky destination panel could intercept a drag on the zoomed map. Local repetition also showed that opening the map immediately after walking could save the previous HUD position. The HUD normally refreshes every 180 ms.
+
+At 900 px and wider, travel controls now sit beside the map. Smaller screens retain the sticky controls above it. Opening the map locks movement and saves the exact position Phaser publishes at that moment. The original pan, zoom, destination and saved-position test passed five consecutive times. Pointer and overflow checks passed at 320, 390, 900, 1024 and 1440 px. The gap between the draggable map and the panel measured 37 px at 900 × 700, 67 px at 1024 × 768 and 46 px at 1440 × 1000.
+
+Six additional browser cases passed, covering travel and stale saves, 320 px Thai touch controls, offline reload and departure, visible travel actions, four-city return and reload, and pinch and drag gestures.
+
 ## Limits and review notes
 
 - No physical phone or tablet was available. CPU throttling on a desktop browser does not reproduce device memory pressure, heat or battery constraints. The most demanding test fell below 30 updates/s. The city cache trades about 10.3 MiB for smoother scrolling in the central map.
