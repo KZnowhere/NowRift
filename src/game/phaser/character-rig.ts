@@ -82,7 +82,12 @@ export class CharacterRig {
     private scene: Phaser.Scene,
     scale = 2,
   ) {
-    const shadow = scene.add.ellipse(0, 11, 29, 8, 0x071923, 0.4).setDepth(-20);
+    const shadow = scene.add.graphics().setDepth(-20);
+    shadow
+      .fillStyle(0x101526, 0.22)
+      .fillEllipse(1, 8, 30, 8)
+      .fillStyle(0x091021, 0.35)
+      .fillEllipse(0, 8, 20, 5);
     this.body = scene.add
       .image(0, 0, "player")
       .setOrigin(0.5, 0.75)
@@ -249,6 +254,7 @@ export class CharacterRig {
     this.weapon
       .setVisible(
         !p.dead &&
+          !(column >= 19 && column <= 21) &&
           (tool !== null || !!p.weapon || !!p.practice) &&
           !!source &&
           hasFrame(source.key, source.frame),
@@ -279,7 +285,7 @@ export class CharacterRig {
     this.root.sort("depth");
     this.equipmentEffects.clear();
     this.hitEffects.clear();
-    if (p.weapon && !p.dead) {
+    if (p.weapon && !p.dead && this.weapon.visible) {
       const color = parseInt(RARITIES[p.weapon.rarity].color.slice(1), 16);
       this.equipmentEffects
         .lineStyle(1, color, 0.45)
@@ -300,6 +306,16 @@ export class CharacterRig {
           this.equipmentEffects
             .fillStyle(energy, effects.pulse ? 0.3 + Math.sin(n) * 0.15 : 0.3)
             .fillRect(Math.round(tip.x), Math.round(tip.y), 2, 2);
+        if (effects.pulse && Math.sin(n * 2) > 0.58) {
+          const x = Math.round(tip.x),
+            y = Math.round(tip.y);
+          this.equipmentEffects
+            .fillStyle(energy, 0.8)
+            .fillRect(x - 2, y, 5, 1)
+            .fillRect(x, y - 3, 1, 7)
+            .fillStyle(0xfffada, 0.92)
+            .fillRect(x, y, 1, 1);
+        }
         for (let i = 0; i < effects.particles; i++)
           this.equipmentEffects
             .fillStyle(energy, 0.65)

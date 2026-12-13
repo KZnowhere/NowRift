@@ -197,13 +197,10 @@
 .actor-layer {
   inset: 0;
   background-position-x: var(--actor-first);
-  animation: actor-frames var(--actor-duration) steps(var(--actor-steps), end)
-    var(--actor-repeat) both;
 }
 .actor-weapon {
   transform-origin: 50% 75%;
   transform: translate(-50%, -75%) rotate(var(--held-angle, 0rad));
-  animation: actor-hand 0.6667s steps(4) infinite;
 }
 .actor-shadow {
   position: absolute;
@@ -225,20 +222,6 @@
   background: var(--weapon-color);
   z-index: 15;
   animation: equipment-shimmer 1.8s ease-in-out infinite;
-}
-@keyframes actor-frames {
-  from {
-    background-position-x: var(--actor-first);
-  }
-  to {
-    background-position-x: var(--actor-last);
-  }
-}
-@keyframes actor-hand {
-  to {
-    transform: translate(-50%, calc(-75% - var(--actor-pixel) * 2))
-      rotate(var(--held-angle, 0rad));
-  }
 }
 @keyframes equipment-shimmer {
   50% {

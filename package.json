@@ -20,6 +20,8 @@
     "assets:index": "node scripts/generate-asset-index.mjs",
     "assets:check": "node scripts/generate-asset-index.mjs --check && tsx scripts/validate-assets.ts",
     "assets:generate": "python3 scripts/generate-pixel-art.py && npm run assets:index",
+    "assets:verify": "python3 scripts/generate-pixel-art.py --check && npm run assets:check",
+    "assets:preview": "python3 scripts/generate-pixel-art.py --preview",
     "assets:landing": "node scripts/prepare-landing-assets.mjs",
     "assets:outfitters": "python3 scripts/generate-outfitters.py && npm run assets:index",
     "design:outfitters": "tsx scripts/generate-outfitters-design.ts",

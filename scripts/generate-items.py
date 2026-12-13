@@ -1,4 +1,9 @@
 """Original NowRift item atlas, CC0. Reference sheets are inspiration, never copied."""
+
+if __name__ == '__main__':
+    from production_art import redirect_legacy
+    redirect_legacy()
+
 from PIL import Image,ImageDraw
 from pathlib import Path
 import math,random,importlib.util

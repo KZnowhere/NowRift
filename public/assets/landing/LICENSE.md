@@ -8,7 +8,7 @@ artwork created for NowRift. The editable original masters are retained in
 logos were incorporated.
 
 `haven.webp`, `story.webp` and `progression.webp` are crops of real NowRift browser
-captures retained in `docs/images/pixel-art/`. `exploration.webp` is the existing
+captures retained in `docs/visual-v2/after/`. `exploration.webp` is the existing
 Lost Desert world-preview artwork. Their original local game art is CC0.
 
 These images are provided under CC0 1.0 Universal:

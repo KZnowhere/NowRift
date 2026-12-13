@@ -1,6 +1,11 @@
 """Original CC0 finishing art for existing town, actual items and functional stations.
 Runs after the original kit generators; no downloaded/reference-sheet pixels are used.
 """
+
+if __name__ == '__main__':
+    from production_art import redirect_legacy
+    redirect_legacy()
+
 from PIL import Image, ImageDraw
 from pathlib import Path
 import importlib.util, math, random

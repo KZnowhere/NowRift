@@ -692,7 +692,10 @@ test("4x combat with 150 enemies stays responsive under mobile CPU throttling wi
       .getByRole("button", { name: "Combat speed 4x", exact: true })
       .click();
     const sample = () =>
-      page.evaluate(() => {
+      page.evaluate(async () => {
+        // Take both independent wall samples at the same point in a render
+        // cycle. A click can otherwise leave the initial state one frame old.
+        await new Promise<number>(requestAnimationFrame);
         const g = window.__NOWRIFT_TEST__!.state();
         return {
           wall: performance.now() / 1000,

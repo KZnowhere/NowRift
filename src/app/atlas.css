@@ -87,6 +87,37 @@
     grid-template-columns: 1fr 1fr;
   }
 }
+/* On wide screens keep the sticky destination actions beside the map.
+   Dense placement pairs the viewport with the action panel in either mode.
+   The waypoint list below stays in the map column as the user scrolls. */
+@media (min-width: 900px) {
+  .haven-page .town-map.unified-atlas {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(260px, 31%);
+    grid-auto-flow: row dense;
+    column-gap: 20px;
+  }
+  .town-map.unified-atlas > * {
+    grid-column: 1;
+    min-width: 0;
+  }
+  .town-map.unified-atlas > :is(.eyebrow, h2, p, .atlas-mode-tabs) {
+    grid-column: 1 / -1;
+  }
+  .town-map.unified-atlas > .town-travel-panel {
+    grid-column: 2;
+    grid-template-columns: minmax(0, 1fr);
+    align-self: start;
+    gap: 12px;
+  }
+  .town-travel-panel .town-regional-destination {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .town-map.unified-atlas .town-selected-actions button {
+    flex: 1 0 100%;
+  }
+}
 .regional-minimap-open {
   width: 100%;
   padding: 4px;

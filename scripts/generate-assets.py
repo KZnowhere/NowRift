@@ -1,6 +1,11 @@
 """Generate original NowRift pixel art; no downloaded or third-party game art.
 Requires Pillow only when regenerating. Generated PNGs are committed.
 """
+
+if __name__ == '__main__':
+    from production_art import redirect_legacy
+    redirect_legacy()
+
 from PIL import Image, ImageDraw
 from pathlib import Path
 import random, math, importlib.util

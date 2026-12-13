@@ -1,6 +1,11 @@
 """Original CC0 body and hand-held equipment art. No downloaded pixels.
 Run directly to regenerate atlases; shared helpers are imported by the older generators.
 """
+
+if __name__ == '__main__':
+    from production_art import redirect_legacy
+    redirect_legacy()
+
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageOps
 

@@ -1,3 +1,4 @@
+import type { WorldId } from "../campaign/content";
 import type { EffectKind, Feedback } from "../feedback";
 import type { WeaponId } from "../content/forest";
 import type { Preferences } from "../../state/settings";
@@ -12,7 +13,14 @@ export const VFX_FAMILIES = [
   "impact",
 ] as const;
 export type VfxFamily = (typeof VFX_FAMILIES)[number];
-export const VFX_SHEETS = VFX_FAMILIES.map((family) => ({
+export const VFX_SHEETS = [
+  ...VFX_FAMILIES,
+  "glaive",
+  "forest",
+  "desert",
+  "frozen",
+  "infernal",
+].map((family) => ({
   id: `pixel-vfx-${family}`,
   key: `pixel-vfx-${family}`,
   path: `/assets/pixel/skills/${family}.png`,
@@ -136,7 +144,7 @@ export const skillVisuals: Record<
   { release: VfxDefinition; impact: VfxDefinition; projectileFrame: number }
 > = {
   arcane: {
-    release: VFX.magic,
+    release: { ...VFX.magic, frameStart: 0 },
     impact: { ...VFX.spark, family: "arcane", frameStart: 8, tint: false },
     projectileFrame: 0,
   },
@@ -149,15 +157,34 @@ export const skillVisuals: Record<
   },
   slash: { release: VFX.slash, impact: VFX.spark, projectileFrame: 1 },
   sweep: {
-    release: { ...VFX.slash, family: "fire", frameStart: 8, tint: false },
+    release: { ...VFX.slash, family: "fire", frameStart: 0, tint: false },
     impact: VFX.burn,
     projectileFrame: 2,
   },
 };
+const critical = { ...VFX.spark, frameStart: 8, tint: false, scale: 1.3 };
 export const effectDefinition = (event: Feedback) =>
-  event.skill && event.stage
-    ? skillVisuals[event.skill][event.stage]
-    : VFX[event.kind];
+  event.kind === "spark" && event.important && event.stage === "impact"
+    ? critical
+    : event.skill && event.stage
+      ? skillVisuals[event.skill][event.stage]
+      : VFX[event.kind];
+/** The simulation owns impact classification. The atlas choice is presentation only. */
+export function effectTexture(event: Feedback, world: WorldId) {
+  if (
+    event.kind === "telegraph" ||
+    event.kind === "phase" ||
+    event.kind === "bossSpawn" ||
+    event.kind === "bossDeath"
+  )
+    return "pixel-vfx-" + world;
+  if (
+    (event.skill === "sweep" && event.stage === "release") ||
+    (event.kind === "spark" && event.important && event.stage === "impact")
+  )
+    return "pixel-vfx-glaive";
+  return "pixel-vfx-" + effectDefinition(event).family;
+}
 export type VfxPreferences = Pick<
   Preferences,
   "quality" | "reducedEffects" | "particles"

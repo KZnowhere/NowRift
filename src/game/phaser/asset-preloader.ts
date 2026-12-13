@@ -50,6 +50,7 @@ export function queueSceneAssets(
       "city-tiles",
       "city-props",
       "city-fx",
+      "city-lights",
       "city-trees",
       "city-residents",
       ...city.landmarks.map((l) => l.art),
@@ -57,12 +58,14 @@ export function queueSceneAssets(
       ...city.arcades.map((a) => a.art),
     ]);
     assets = [
-      ...assets.filter(
-        (a) =>
-          a.bundle !== "haven" ||
-          (needed.has(a.key.slice(6)) &&
-            !overrides.has(`region-${region}-${a.key.slice(6)}`)),
-      ),
+      ...assets
+        .filter((a) => a.category !== "item" && a.key !== "particles")
+        .filter(
+          (a) =>
+            a.bundle !== "haven" ||
+            (needed.has(a.key.slice(6)) &&
+              !overrides.has(`region-${region}-${a.key.slice(6)}`)),
+        ),
       ...regional,
     ];
   }
@@ -70,6 +73,8 @@ export function queueSceneAssets(
     const tree = pixelAsset(`region-${regionForWorld(world).id}-city-trees`);
     if (tree) assets.push(tree);
   }
+  // Outfitters previews use the UI atlas directly. It is never a Phaser texture.
+  assets = assets.filter((a) => a.key !== "outfitters-items");
   for (const asset of assets) queuePixelAsset(scene, asset);
   return assets;
 }

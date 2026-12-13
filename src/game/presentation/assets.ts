@@ -96,7 +96,9 @@ function definition(source: (typeof ASSET_SOURCES)[number]): PixelAsset {
     key = `pixel-vfx-${effect[1]}`;
     kind = "spritesheet";
     category = "vfx";
-    bundle = "common";
+    bundle = ["forest", "desert", "frozen", "infernal"].includes(effect[1])
+      ? (effect[1] as AssetWorld)
+      : "common";
     frameWidth = frameHeight = 48;
     animations = {
       release: { frames: [0, 1, 2, 3, 4, 5, 6, 7], fps: 16, loop: false },
@@ -149,6 +151,11 @@ function definition(source: (typeof ASSET_SOURCES)[number]): PixelAsset {
       category = "prop";
       frameWidth = 96;
       frameHeight = 128;
+    } else if (name === "understory") {
+      kind = "spritesheet";
+      frameWidth = frameHeight = 32;
+      scale = 1;
+      animations = { sway: { frames: [0, 1, 2, 3], fps: 3, loop: true } };
     } else if (name === "waterfall") {
       kind = "spritesheet";
       category = "vfx";
@@ -169,6 +176,11 @@ function definition(source: (typeof ASSET_SOURCES)[number]): PixelAsset {
       category = "terrain";
       frameWidth = frameHeight = 16;
       pivot = [0, 0];
+    } else if (name === "city-lights") {
+      kind = "spritesheet";
+      frameWidth = frameHeight = 64;
+      category = "vfx";
+      pivot = [0.5, 0.5];
     } else if (name === "city-props" || name === "city-fx") {
       kind = "spritesheet";
       category = name === "city-fx" ? "vfx" : "prop";
@@ -218,11 +230,12 @@ function definition(source: (typeof ASSET_SOURCES)[number]): PixelAsset {
       frameWidth = frameHeight = source.height;
       category =
         asset === "boss" ? "boss" : asset === "player" ? "character" : "enemy";
-      pivot = [0.5, 0.75];
+      pivot = asset === "player" ? [0.5, 0.75] : [0.5, 0.5];
       scale = 2;
       animations = {
-        idle: { frames: [0], fps: 6, loop: true },
-        walk: { frames: [1, 2, 3], fps: 8, loop: true },
+        idle: { frames: asset === "player" ? [0] : [0, 8], fps: 3, loop: true },
+        windup: { frames: [9], fps: 10, loop: false },
+        walk: { frames: [1, 2, 3, 2], fps: 8, loop: true },
         attack: { frames: [4], fps: 12, loop: false },
         hit: { frames: [5], fps: 10, loop: false },
         death: { frames: [6, 7], fps: 9, loop: false },
@@ -231,6 +244,17 @@ function definition(source: (typeof ASSET_SOURCES)[number]): PixelAsset {
       kind = "spritesheet";
       frameWidth = frameHeight = asset === "particles" ? 4 : 16;
       category = asset === "icons" ? "ui" : "vfx";
+      if (asset === "projectiles")
+        animations = Object.fromEntries(
+          [0, 1, 2, 3, 4].map((column) => [
+            "travel" + column,
+            {
+              frames: [column, column + 5, column + 10, column + 15],
+              fps: 12,
+              loop: true,
+            },
+          ]),
+        );
     } else if (asset === "tiles") {
       kind = "tileset";
       category = "terrain";
@@ -331,13 +355,23 @@ export function validateManifest(
     if (
       asset.width % asset.frameWidth ||
       asset.height % asset.frameHeight ||
+      asset.width !== asset.columns * asset.frameWidth ||
+      asset.height !== asset.rows * asset.frameHeight ||
+      (asset.directions && asset.directions.length !== asset.rows) ||
       asset.frameCount !== asset.columns * asset.rows
     )
       errors.push(`Partial frame: ${asset.path}`);
-    if (asset.pivot.some((value) => value < 0 || value > 1) || asset.scale <= 0)
+    if (
+      asset.pivot.some(
+        (value) => !Number.isFinite(value) || value < 0 || value > 1,
+      ) ||
+      !Number.isFinite(asset.scale) ||
+      asset.scale <= 0
+    )
       errors.push(`Invalid anchor or scale: ${asset.path}`);
     for (const [name, animation] of Object.entries(asset.animations ?? {})) {
       if (
+        !Number.isFinite(animation.fps) ||
         animation.fps <= 0 ||
         !animation.frames.length ||
         animation.frames.some(

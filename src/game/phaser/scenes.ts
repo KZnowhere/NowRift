@@ -1,3 +1,4 @@
+import { hidesActor } from "../presentation/terrain";
 import { attachMovementInput } from "../input/keyboard";
 import { CombatClock, COMBAT_SPEEDS } from "../simulation-clock";
 import { keyHint } from "../input/bindings";
@@ -36,6 +37,7 @@ import {
   defaultAppearance,
   type CharacterAppearance,
 } from "../presentation/appearance";
+import { enemyPose } from "../presentation/enemy-pose";
 import { assetAnimationFrame, type AssetWorld } from "../presentation/assets";
 import { animationDuration } from "../presentation/animation";
 import { feedback } from "../feedback";
@@ -106,7 +108,8 @@ export class PreloadScene extends Phaser.Scene {
     );
     this.load.once("complete", () => warmSceneAssets(queued));
     // Farming portal uses the hub portal art in a combat world.
-    this.load.image("haven-rift", "/assets/haven/portal.png");
+    if (selected !== "haven")
+      this.load.image("haven-rift", "/assets/haven/portal.png");
     this.load.on("progress", (value: number) => bridge.emit("loading", value));
     this.load.on("loaderror", (file: Phaser.Loader.File) =>
       bridge.emit(
@@ -116,16 +119,19 @@ export class PreloadScene extends Phaser.Scene {
     );
   }
   create() {
+    const inTown = this.registry.get("world") === "haven";
     // Procedural fallback uses a readable miniature sprite, never a broken-image dependency.
-    for (const key of [
-      ...SHEETS,
-      "icons",
-      "projectiles",
-      "particles",
-      "ground",
-      "tree",
-      "rock",
-    ])
+    for (const key of inTown
+      ? ["player", "icons", "projectiles"]
+      : [
+          ...SHEETS,
+          "icons",
+          "projectiles",
+          "particles",
+          "ground",
+          "tree",
+          "rock",
+        ])
       if (!this.textures.exists(key)) {
         const texture = this.textures.createCanvas(key, 32, 32);
         if (!texture) continue;
@@ -137,7 +143,8 @@ export class PreloadScene extends Phaser.Scene {
         c.fillStyle = "#192c30";
         c.fillRect(13, 9, 6, 2);
         texture.refresh();
-        for (let i = 0; i < 10; i++) texture.add(i, 0, 0, 0, 32, 32);
+        for (let i = 0; i < (key === "projectiles" ? 20 : 10); i++)
+          texture.add(i, 0, 0, 0, 32, 32);
       }
     this.scene.start(
       this.registry.get("world") === "haven" ? "HavenScene" : "MainMenuScene",
@@ -163,6 +170,7 @@ class ForestRenderer {
   vfx: CombatVfx;
   atmosphere: Phaser.GameObjects.Graphics;
   accents: Phaser.GameObjects.Graphics;
+  private readonly treeCrowns: Phaser.GameObjects.Image[] = [];
   tick = 0;
   impactHold = 0;
   lastShake = -1000;
@@ -173,13 +181,16 @@ class ForestRenderer {
     private scene: Phaser.Scene,
     g?: Simulation,
   ) {
-    this.vfx = new CombatVfx(scene);
+    this.vfx = new CombatVfx(scene, g?.campaign?.world.id ?? "forest");
     this.dropShadows = scene.add.graphics().setDepth(-79);
     this.atmosphere = scene.add.graphics().setDepth(4500);
     this.accents = scene.add.graphics().setDepth(6100);
     this.world = g?.campaign?.world.id ?? "forest";
     this.skin = g?.campaign ? g.campaign.world.id + "-" : "";
-    if (g?.campaign) buildWorld(scene, g.campaign);
+    if (g?.campaign)
+      buildWorld(scene, g.campaign, g.player, () =>
+        g.enemies.find((e) => e.kind === "boss"),
+      );
     else {
       scene.add
         .tileSprite(
@@ -218,11 +229,12 @@ class ForestRenderer {
         );
       }
       for (const o of OBSTACLES) {
-        scene.add
+        const obstacle = scene.add
           .image(o.x, o.y, o.type)
           .setOrigin(0.5, o.type === "tree" ? 0.87 : 0.75)
           .setScale(o.type === "tree" ? 1.65 : 1.6)
           .setDepth(o.y);
+        if (o.type === "tree") this.treeCrowns.push(obstacle);
       }
     }
     const border = scene.add.graphics().setDepth(-90);
@@ -257,11 +269,10 @@ class ForestRenderer {
       image = this.scene.add.image(0, 0, key, frame);
       pool.push(image);
     }
-    return image
-      .setTexture(key, frame)
-      .setVisible(true)
-      .setAlpha(1)
-      .clearTint();
+    if (image.texture.key !== key) image.setTexture(key, frame);
+    else if (Number(image.frame.name) !== frame) image.setFrame(frame);
+    if (image.isTinted) image.clearTint();
+    return image.setVisible(true).setAlpha(1);
   }
   trim(pool: { setVisible: (v: boolean) => unknown }[], length: number) {
     for (let i = length; i < pool.length; i++) pool[i].setVisible(false);
@@ -337,6 +348,13 @@ class ForestRenderer {
         (camera.height / 2) * (1 - 1 / camera.zoom),
       )
       .setDisplaySize(camera.width / camera.zoom, camera.height / camera.zoom);
+    if (this.treeCrowns.length) {
+      const boss = g.bossSpawned
+        ? g.enemies.find((e) => e.kind === "boss")
+        : undefined;
+      for (const tree of this.treeCrowns)
+        tree.setAlpha(hidesActor(tree, g.player, boss) ? 0.28 : 1);
+    }
     const attack = Math.max(0, (g.player.attackUntil ?? 0) - g.time);
     this.rig.update({
       x: g.player.x,
@@ -367,7 +385,9 @@ class ForestRenderer {
       reduced,
       lowQuality: prefs.quality === "low",
     });
-    this.light.setAlpha(0.7 + prefs.glow * 0.3);
+    this.light.setAlpha(
+      prefs.quality === "low" ? 0.46 : 0.59 + prefs.glow * 0.31,
+    );
     const accent = this.accents.clear();
     const charge = 1 - Math.max(0, g.weapon.cooldown) / g.weapon.delay;
     if (charge > 0.72 && g.phase === "playing") {
@@ -426,16 +446,12 @@ class ForestRenderer {
     let i = 0,
       statusCount = 0;
     for (const e of g.enemies) {
-      const pose =
-        (e.hit ?? 0) > 0
-          ? "hit"
-          : ((e.kind === "caster" || e.kind === "boss") &&
-                (e.attack ?? 9) < 0.25) ||
-              e.contact > 0.55
-            ? "attack"
-            : e.speed > 0
-              ? "walk"
-              : "idle";
+      if (
+        Math.abs(e.x - view.centerX) > view.width / 2 + 80 ||
+        Math.abs(e.y - view.centerY) > view.height / 2 + 80
+      )
+        continue;
+      const pose = enemyPose(e, !!g.campaign);
       const frame =
         e.missionTarget?.kind === "destructible"
           ? 32
@@ -457,8 +473,9 @@ class ForestRenderer {
         .setScale(2)
         .setDepth(e.y)
         .setFlipX(e.x > g.player.x);
-      if ((e.hit ?? 0) > 0) image.setTint(0xf6e6bc).setTintFill();
-      else if ((e.slow ?? 0) > 0) {
+      // Frame 5 carries the flash in Canvas2D. A pose that warns of an
+      // imminent strike takes precedence over the hit flash.
+      if ((e.hit ?? 0) <= 0 && (e.slow ?? 0) > 0) {
         image.setTint(0xa4e2ed);
         if (
           statusCount < (prefs.quality === "low" ? 24 : 64) &&
@@ -493,18 +510,29 @@ class ForestRenderer {
     this.trim(this.statuses, statusCount);
     i = 0;
     for (const b of g.bullets) {
+      if (
+        b.x < view.left - 24 ||
+        b.x > view.right + 24 ||
+        b.y < view.top - 24 ||
+        b.y > view.bottom + 24
+      )
+        continue;
+      const key =
+        b.hostile && this.skin ? this.skin + "projectiles" : "projectiles";
+      const frame = b.sprite ?? 0;
       const image = this.image(
         this.bullets,
         i++,
-        b.hostile && this.skin ? this.skin + "projectiles" : "projectiles",
-        b.sprite ?? 0,
+        key,
+        reduced || prefs.quality === "low"
+          ? frame
+          : assetAnimationFrame(key, "travel" + frame, this.tick),
       );
       image
         .setPosition(b.x, b.y)
         .setScale(b.hostile ? 1.25 : 1.1)
-        .setDepth(b.y + 20)
-        .setRotation(Math.atan2(b.vy, b.vx) + Math.PI / 4);
-      if (b.hostile) image.setTint(0xf39ebd);
+        .setDepth(b.hostile ? 6800 : b.y + 20)
+        .setRotation(Math.atan2(b.vy, b.vx));
     }
     this.trim(this.bullets, i);
     i = 0;
@@ -523,8 +551,18 @@ class ForestRenderer {
     }
     this.trim(this.drops, i);
     i = 0;
+    const sparkLimit = reduced
+      ? 8
+      : Math.round(
+          (prefs.quality === "low"
+            ? 24
+            : prefs.quality === "medium"
+              ? 68
+              : 112) * prefs.particles,
+        );
     for (const p of g.sparks) {
-      if (i >= (reduced ? 20 : Math.round(240 * prefs.particles))) break;
+      if (i >= sparkLimit) break;
+      if (!view.contains(p.x, p.y)) continue;
       this.image(
         this.sparks,
         i++,
@@ -541,27 +579,30 @@ class ForestRenderer {
     i = 0;
     let deaths = 0;
     for (const t of g.texts) {
+      if (
+        t.kind !== "pulse" &&
+        (Math.abs(t.x - view.centerX) > view.width / 2 + 96 ||
+          Math.abs(t.y - view.centerY) > view.height / 2 + 96)
+      )
+        continue;
       if (t.kind === "pulse") {
-        this.telegraphs.lineStyle(
-          3,
+        // Cosmetic aftershocks sit below strikes, hostile shots and warnings.
+        accent.lineStyle(
+          1,
           Phaser.Display.Color.HexStringToColor(t.color ?? "#dbbf8b").color,
-          1 - t.age / t.life,
+          (reduced ? 0.16 : 0.34) * (1 - t.age / t.life),
         );
-        this.telegraphs.strokeCircle(
-          t.x,
-          t.y,
-          Number(t.value) * (t.age / t.life),
-        );
+        accent.strokeCircle(t.x, t.y, Number(t.value) * (t.age / t.life));
         continue;
       }
       if (t.kind === "death") {
         if (t.value === "player") continue; // The modular rig owns the real character death.
-        const key = t.value === "player" ? "player" : this.skin + t.value;
+        const key = this.skin + t.value;
         this.image(
           this.deaths,
           deaths++,
           key,
-          6 + Math.min(1, Math.floor(t.age / 0.23)),
+          assetAnimationFrame(key, "death", (220 * t.age) / t.life),
         )
           .setPosition(t.x, t.y)
           .setDepth(t.y + 3)

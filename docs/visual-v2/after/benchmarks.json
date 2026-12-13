@@ -1,0 +1,396 @@
+{
+  "runtime": "Headless Chromium, Linux, Phaser Canvas 2D. Browser CPU emulation via CDP, 2 virtual CPU quota. Rates in Hz, p95 in milliseconds and memory in bytes. These are sampled runs, not device or GPU measurements.",
+  "method": "City and normal combat fps use browser animation frames. Combat speed frameRate and low renderFps use scene update counts divided by elapsed wall time. phaserFps is the unmodified loop estimate for diagnostics only.",
+  "cityBeforeBakingV2": [
+    {
+      "viewport": {
+        "width": 1440,
+        "height": 1000,
+        "cpu": 1
+      },
+      "fps": 58.335203051383914,
+      "p95FrameMs": 16.799999999999272,
+      "phaserFps": 109.2039852142334,
+      "heapBytes": 25867076,
+      "textureBytes": 21119764,
+      "sprites": 389,
+      "visibleSprites": 116,
+      "motes": 4
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844,
+        "cpu": 4
+      },
+      "fps": 25.15754601838187,
+      "p95FrameMs": 50.10000000000218,
+      "phaserFps": 54.19596878422453,
+      "heapBytes": 36680676,
+      "textureBytes": 21119764,
+      "sprites": 389,
+      "visibleSprites": 87,
+      "motes": 4
+    }
+  ],
+  "cityBakedV2": [
+    {
+      "viewport": {
+        "width": 1440,
+        "height": 1000,
+        "cpu": 1
+      },
+      "fps": 59.47026486757729,
+      "p95FrameMs": 16.800000000000182,
+      "phaserFps": 113.07675552368164,
+      "heapBytes": 15884992,
+      "textureBytes": 31900436,
+      "sprites": 389,
+      "visibleSprites": 114,
+      "motes": 4
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844,
+        "cpu": 4
+      },
+      "fps": 58.426966292145714,
+      "p95FrameMs": 16.80000000000291,
+      "phaserFps": 112.89545582566643,
+      "heapBytes": 16955364,
+      "textureBytes": 31900436,
+      "sprites": 389,
+      "visibleSprites": 91,
+      "motes": 4
+    }
+  ],
+  "travel": [
+    {
+      "region": "north",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "cpu": 1,
+      "fps": 58.61391414398074,
+      "p95FrameMs": 16.799999999999272,
+      "phaserFps": 101.0712890625,
+      "heapBytes": 18390840,
+      "textureBytes": 21713708,
+      "sprites": 140,
+      "visibleSprites": 131,
+      "motes": 29
+    },
+    {
+      "region": "north",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "cpu": 4,
+      "fps": 46.380652642052205,
+      "p95FrameMs": 50,
+      "phaserFps": 101.25031566619873,
+      "heapBytes": 27428268,
+      "textureBytes": 21713708,
+      "sprites": 140,
+      "visibleSprites": 81,
+      "motes": 12
+    },
+    {
+      "region": "northeast",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "cpu": 1,
+      "fps": 59.36784849594796,
+      "p95FrameMs": 16.799999999999272,
+      "phaserFps": 103.965576171875,
+      "heapBytes": 22780220,
+      "textureBytes": 21668180,
+      "sprites": 139,
+      "visibleSprites": 131,
+      "motes": 32
+    },
+    {
+      "region": "northeast",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "cpu": 4,
+      "fps": 59.218843569143765,
+      "p95FrameMs": 16.799999999999272,
+      "phaserFps": 112.03598308563232,
+      "heapBytes": 30526332,
+      "textureBytes": 21668180,
+      "sprites": 139,
+      "visibleSprites": 91,
+      "motes": 17
+    },
+    {
+      "region": "south",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "cpu": 1,
+      "fps": 58.63148777404598,
+      "p95FrameMs": 16.80000000000291,
+      "phaserFps": 101.73828125,
+      "heapBytes": 24901700,
+      "textureBytes": 21665676,
+      "sprites": 140,
+      "visibleSprites": 132,
+      "motes": 30
+    },
+    {
+      "region": "south",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "cpu": 4,
+      "fps": 49.648462230552454,
+      "p95FrameMs": 33.400000000001455,
+      "phaserFps": 103.47969055175781,
+      "heapBytes": 19249916,
+      "textureBytes": 21665676,
+      "sprites": 140,
+      "visibleSprites": 88,
+      "motes": 14
+    }
+  ],
+  "combat150": {
+    "desktop": {
+      "frames": 471,
+      "fps": 58.84998875479565,
+      "p95FrameMs": 16.799999999999272,
+      "enemies": 150,
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.0.0 Safari/537.36"
+    },
+    "phoneViewportCpu4": {
+      "frames": 336,
+      "fps": 41.98582978244451,
+      "p95FrameMs": 49.899999999999636,
+      "enemies": 150,
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.0.0 Safari/537.36"
+    }
+  },
+  "phoneViewportCpu4Battle4": {
+    "firstRerun": {
+      "simulatedSeconds": 17.133333333333564,
+      "realSeconds": 4.2916999999992544,
+      "wallSeconds": 4.24870000000298,
+      "frames": 154,
+      "heapBytes": 18850664,
+      "cpuThrottle": 4,
+      "combatSpeed": 4,
+      "frameRate": 36.24638124600277
+    },
+    "alignedSamples": {
+      "simulatedSeconds": 17.033333333333537,
+      "realSeconds": 4.293699999999256,
+      "wallSeconds": 4.270499999999999,
+      "frames": 143,
+      "heapBytes": 15081976,
+      "cpuThrottle": 4,
+      "combatSpeed": 4,
+      "frameRate": 33.48554033485541
+    },
+    "bakedHitSprites": {
+      "simulatedSeconds": 16.283333333333598,
+      "realSeconds": 4.242400000002235,
+      "wallSeconds": 4.239300000000745,
+      "frames": 115,
+      "heapBytes": 20585992,
+      "cpuThrottle": 4,
+      "combatSpeed": 4,
+      "frameRate": 27.127120043398623
+    }
+  },
+  "lowQualityEarlierM10": {
+    "renderFps": 29.560997132142067,
+    "simulatedSeconds": 4.533333333333322,
+    "wallSeconds": 4.533,
+    "now": 7285.899999999907,
+    "time": 4.699999999999989,
+    "frames": 152,
+    "fpsLimit": 30,
+    "effects": 7,
+    "particles": 2,
+    "feedback": 0,
+    "textObjects": 1
+  },
+  "spellBudget": [
+    {
+      "quality": "medium",
+      "speed": 1,
+      "cap": 64,
+      "peak": 64,
+      "sprites": 64,
+      "invalid": 0,
+      "targets": 150
+    },
+    {
+      "quality": "medium",
+      "speed": 2,
+      "cap": 64,
+      "peak": 64,
+      "sprites": 64,
+      "invalid": 0,
+      "targets": 150
+    },
+    {
+      "quality": "medium",
+      "speed": 4,
+      "cap": 64,
+      "peak": 64,
+      "sprites": 64,
+      "invalid": 0,
+      "targets": 150
+    },
+    {
+      "quality": "high",
+      "speed": 1,
+      "cap": 96,
+      "peak": 96,
+      "sprites": 96,
+      "invalid": 0,
+      "targets": 150
+    },
+    {
+      "quality": "high",
+      "speed": 2,
+      "cap": 96,
+      "peak": 96,
+      "sprites": 96,
+      "invalid": 0,
+      "targets": 150
+    },
+    {
+      "quality": "high",
+      "speed": 4,
+      "cap": 96,
+      "peak": 96,
+      "sprites": 96,
+      "invalid": 0,
+      "targets": 150
+    },
+    {
+      "quality": "low",
+      "speed": 1,
+      "cap": 32,
+      "peak": 32,
+      "sprites": 32,
+      "invalid": 0,
+      "targets": 150
+    },
+    {
+      "quality": "low",
+      "speed": 2,
+      "cap": 32,
+      "peak": 32,
+      "sprites": 32,
+      "invalid": 0,
+      "targets": 150
+    },
+    {
+      "quality": "low",
+      "speed": 4,
+      "cap": 32,
+      "peak": 32,
+      "sprites": 32,
+      "invalid": 0,
+      "targets": 150
+    },
+    {
+      "quality": "reduced",
+      "speed": 1,
+      "cap": 20,
+      "peak": 20,
+      "sprites": 20,
+      "invalid": 0,
+      "targets": 150
+    },
+    {
+      "quality": "reduced",
+      "speed": 2,
+      "cap": 20,
+      "peak": 20,
+      "sprites": 20,
+      "invalid": 0,
+      "targets": 150
+    },
+    {
+      "quality": "reduced",
+      "speed": 4,
+      "cap": 20,
+      "peak": 20,
+      "sprites": 20,
+      "invalid": 0,
+      "targets": 150
+    }
+  ],
+  "playthrough": {
+    "phase": "victory",
+    "seconds": 527.8499999998486,
+    "hp": 175,
+    "level": 23,
+    "kills": 911,
+    "gold": 2749,
+    "stacks": {
+      "rapid": 5,
+      "regen": 5,
+      "power": 3,
+      "multishot": 4,
+      "vitality": 3,
+      "stride": 1,
+      "critical": 1
+    }
+  },
+  "simulation": {
+    "frames": 3600,
+    "enemies": 180,
+    "meanMs": 0.4986469472222226,
+    "p95Ms": 0.6868970000000445,
+    "maxMs": 6.1566139999999905,
+    "bullets": 46,
+    "particles": 2,
+    "scope": "Node simulation only, not rendering or mobile hardware"
+  },
+  "phoneViewportCpu4Battle4FinalRepeats": [
+    {
+      "simulatedSeconds": 16.550000000000253,
+      "realSeconds": 4.224300000000745,
+      "wallSeconds": 4.2118000000007445,
+      "frames": 111,
+      "heapBytes": 14577828,
+      "cpuThrottle": 4,
+      "combatSpeed": 4,
+      "frameRate": 26.35452775534935
+    },
+    {
+      "simulatedSeconds": 17.150000000000183,
+      "realSeconds": 4.396800000000747,
+      "wallSeconds": 4.365800000000745,
+      "frames": 123,
+      "heapBytes": 21697024,
+      "cpuThrottle": 4,
+      "combatSpeed": 4,
+      "frameRate": 28.173530624393926
+    },
+    {
+      "simulatedSeconds": 17.216666666666885,
+      "realSeconds": 4.311199999999253,
+      "wallSeconds": 4.307900000002236,
+      "frames": 148,
+      "heapBytes": 16088648,
+      "cpuThrottle": 4,
+      "combatSpeed": 4,
+      "frameRate": 34.35548643188635
+    }
+  ]
+}

@@ -70,3 +70,71 @@ test("invalid frame bounds, duplicate keys and missing item atlas references are
   for (const item of Object.values(ITEMS))
     expect(item.icon).toBeLessThan(items.frameCount);
 });
+
+test("regional art resolves through the same override chain as HavenCity", async () => {
+  const { regionalCity } = await import("../world/regional-city");
+  const { REGION_IDS } = await import("../world/regions");
+  for (const id of REGION_IDS) {
+    const city = regionalCity(id);
+    for (const item of [
+      ...city.landmarks,
+      ...city.structures,
+      ...city.arcades,
+      ...city.props,
+    ]) {
+      if (item.art)
+        expect(
+          pixelAsset(`region-${id}-${item.art}`) ??
+            pixelAsset("haven-" + item.art),
+          id + " " + item.art,
+        ).toBeDefined();
+    }
+  }
+});
+test("reject inconsistent directional strips, pivots and frame rates", () => {
+  const layer = pixelAsset("character-layer-wanderer-body")!;
+  expect(
+    validateManifest([
+      {
+        ...layer,
+        directions: ["down"],
+        pivot: [NaN, 1],
+        animations: { bad: { frames: [0], fps: Infinity, loop: true } },
+      },
+    ]),
+  ).toHaveLength(3);
+});
+
+test("every light uses a valid mask and fits its native facade", async () => {
+  const { default: atlas } = await import(
+    "../../../public/assets/haven/city-atlas.json"
+  );
+  expect(pixelAsset("haven-city-lights")?.frameCount).toBe(atlas.lights.frames);
+  for (const [texture, points] of Object.entries(atlas.sockets)) {
+    const asset = pixelAsset(texture)!;
+    expect(asset, texture).toBeDefined();
+    for (const [frame, x, y] of points) {
+      expect(frame >= 0 && frame < atlas.lights.frames).toBe(true);
+      expect(Math.abs(x)).toBeLessThan(asset.frameWidth / 2);
+      expect(-y).toBeGreaterThan(0);
+      expect(-y).toBeLessThan(asset.frameHeight);
+    }
+  }
+});
+
+test("the offline starter includes its expedition effects, canopy and portal", () => {
+  const worker = readFileSync(resolve("public/sw.js"), "utf8");
+  const core = worker.match(/const CORE_URLS = (\[[\s\S]*?\]);/)![1];
+  const urls = new Set(
+    Array.from(core.matchAll(/"(\/assets\/[^"]+)"/g), (m) => m[1]),
+  );
+  for (const path of [
+    ...assetsForScene("forest").map((a) => a.path),
+    "/assets/regions/south/city-trees.png",
+    "/assets/haven/portal.png",
+  ])
+    expect(urls.has(path), path).toBe(true);
+  for (const path of urls) {
+    if (path.endsWith(".png")) expect(pixelAsset(path), path).toBeDefined();
+  }
+});

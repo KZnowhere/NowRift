@@ -155,7 +155,6 @@ export default function HavenGame({
     training: 0,
   });
   const current = useRef(hud);
-  current.current = hud;
   const reload = useCallback(async () => {
     const next = await profileRepository.load(slotId);
     profileRef.current = next;
@@ -251,7 +250,12 @@ export default function HavenGame({
   }
   useEffect(() => {
     const off = [
-      bridge.on("haven", setHud),
+      bridge.on("haven", (snapshot) => {
+        // A lock publishes the precise stop position synchronously, before
+        // React renders the next HUD. Persist that snapshot on map entry.
+        current.current = snapshot;
+        setHud(snapshot);
+      }),
       bridge.on("ready", setReady),
       bridge.on("loading", setLoading),
       bridge.on("error", setRendererError),
@@ -435,9 +439,12 @@ export default function HavenGame({
       reduced ? 30 : 480,
     );
   }
-  function openMap() {
-    savePosition(current.current.position);
+  function lockAndSavePosition() {
     bridge.emit("command", { type: "haven-lock", locked: true });
+    savePosition(current.current.position);
+  }
+  function openMap() {
+    lockAndSavePosition();
     setPanel("map");
   }
   async function markDestination(destination: MapDestination | null) {
@@ -490,8 +497,7 @@ export default function HavenGame({
       return true;
     }
     if (target) {
-      savePosition(current.current.position);
-      bridge.emit("command", { type: "haven-lock", locked: true });
+      lockAndSavePosition();
       setPanel(target);
       return true;
     }

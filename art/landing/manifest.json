@@ -17,34 +17,34 @@
   },
   {
     "path": "/assets/landing/haven.webp",
-    "source": "docs/images/pixel-art/after-haven.png",
+    "source": "docs/visual-v2/after/rift-heaven.png",
     "width": 900,
     "height": 478,
-    "bytes": 59748,
-    "sha256": "684d1704bb7708cf970a3cb17ba579ddb53496b8d96576f3c1d22a03a98cd08e"
+    "bytes": 76794,
+    "sha256": "3bb5322c0e4813a85bc8d814955c0c4412abf18239ed0f04c71f46d12ab16d8f"
   },
   {
     "path": "/assets/landing/story.webp",
-    "source": "docs/images/pixel-art/boss.png",
+    "source": "docs/visual-v2/after/guardian.png",
     "width": 900,
     "height": 480,
-    "bytes": 181770,
-    "sha256": "d067ee9b6115260f9c05c6a7792e75ad23fc9d74a3170d3aa0592bb86dde5993"
+    "bytes": 147722,
+    "sha256": "cf6a0b9af08bf866941d5a027ef9aaf4ff4291136a37d46d0840897fa8cc5a5e"
   },
   {
     "path": "/assets/landing/exploration.webp",
     "source": "public/assets/worlds/desert/preview.png",
     "width": 720,
     "height": 405,
-    "bytes": 6204,
-    "sha256": "e65df958920ead453abe06cf5414da12a215d08a5de0990747523ff8160b5687"
+    "bytes": 13750,
+    "sha256": "be417108e7cdbb24e9c3edaea36dac767171d0ef4f9c6f26b815d2e8666b38d2"
   },
   {
     "path": "/assets/landing/progression.webp",
-    "source": "docs/images/pixel-art/layered-inventory.png",
+    "source": "docs/visual-v2/after/wardrobe.png",
     "width": 900,
     "height": 486,
-    "bytes": 183296,
-    "sha256": "ff7d0ebc1b3227aa21b1b1ea947f5d7b67f33d255f178de8aea437475d95534b"
+    "bytes": 183974,
+    "sha256": "f26ef46dd963ccad1750180e54275dc63e026bd93a3dc9bef9049acaa84ca5e5"
   }
 ]

@@ -1,9 +1,11 @@
+import type { WorldId } from "../campaign/content";
 import Phaser from "phaser";
 import type { Feedback } from "../feedback";
 import type { Preferences } from "../../state/settings";
 import {
   VfxTimeline,
   effectDefinition,
+  effectTexture,
   inEffectView,
   vfxFrame,
   type ActiveVfx,
@@ -15,9 +17,13 @@ export class CombatVfx {
   private readonly timeline = new VfxTimeline();
   private readonly sprites: Phaser.GameObjects.Image[] = [];
   private readonly graphics: Phaser.GameObjects.Graphics;
+  private readonly impacts = new Map<number, number>();
   private visibleSprites = 0;
   private disposed = false;
-  constructor(private readonly scene: Phaser.Scene) {
+  constructor(
+    private readonly scene: Phaser.Scene,
+    private readonly world: WorldId = "forest",
+  ) {
     this.graphics = scene.add.graphics().setDepth(6199);
     onSceneEnd(scene, () => this.destroy());
   }
@@ -30,14 +36,28 @@ export class CombatVfx {
     const graphics = this.graphics.clear(),
       view = this.scene.cameras.main.worldView;
     let spriteIndex = 0;
+    this.impacts.clear();
     for (const event of this.timeline.active) {
       if (!inEffectView(event, view)) continue;
       const def = effectDefinition(event),
         t = event.age / event.life;
+      let overlap = 0;
+      if (
+        !event.important &&
+        (event.stage === "impact" ||
+          event.kind === "explosion" ||
+          event.kind === "burn")
+      ) {
+        const cell =
+          Math.floor(event.y / 24) * 65536 + Math.floor(event.x / 24);
+        overlap = this.impacts.get(cell) ?? 0;
+        this.impacts.set(cell, overlap + 1);
+      }
       const alpha =
-        (1 - t * 0.75) *
-        (prefs.reducedEffects ? 0.45 : event.important ? 0.8 : 0.7);
-      const key = `pixel-vfx-${def.family}`;
+        ((1 - t * 0.75) / (1 + overlap)) *
+        (prefs.reducedEffects ? 0.38 : event.important ? 0.9 : 0.8) *
+        (this.timeline.active.length > 24 && !event.important ? 0.65 : 1);
+      const key = effectTexture(event, this.world);
       if (this.scene.textures.exists(key)) {
         let image = this.sprites[spriteIndex];
         if (!image)
@@ -48,8 +68,10 @@ export class CombatVfx {
             def.frameStart,
           );
         const rise = def.motion === "rise" ? -t * 16 : 0;
+        const frame = vfxFrame(event);
+        if (image.texture.key !== key) image.setTexture(key, frame);
+        else if (Number(image.frame.name) !== frame) image.setFrame(frame);
         image
-          .setTexture(key, vfxFrame(event))
           .setVisible(true)
           .setAlpha(alpha)
           .setOrigin(def.origin[0], def.origin[1]);
@@ -63,14 +85,19 @@ export class CombatVfx {
             Math.round((event.y + event.ty) / 2),
           );
           image
-            .setDisplaySize(Math.max(48, Math.round(distance)), 24)
+            .setDisplaySize(Math.max(1, Math.round(distance)), 32)
             .setRotation(Math.atan2(event.ty - event.y, event.tx - event.x));
         } else {
           const size = Math.max(
             24,
             Math.min(event.important ? 288 : 240, event.radius * 2 * def.scale),
           );
-          const scale = Math.max(1, Math.round(size / 48));
+          // The art reaches 22 px from centre. Preserve the exact attack arc
+          // on the separate geometry layer even with increased area bonuses.
+          const scale =
+            def.motion === "directional"
+              ? Math.max(1, event.radius / 22)
+              : Math.max(1, Math.round(size / 48));
           image
             .setScale(scale)
             .setRotation(def.motion === "directional" ? event.angle : 0);
@@ -80,9 +107,13 @@ export class CombatVfx {
         spriteIndex++;
       }
       this.drawReadability(event, t, prefs);
-      if (!prefs.reducedEffects) {
+      if (
+        !prefs.reducedEffects &&
+        prefs.quality !== "low" &&
+        spriteIndex < 32
+      ) {
         const count = Math.min(
-          prefs.quality === "low" ? 2 : 6,
+          prefs.quality === "medium" ? 2 : 4,
           Math.ceil(def.particles.count * prefs.particles),
         );
         graphics.fillStyle(event.color, alpha * 0.75);

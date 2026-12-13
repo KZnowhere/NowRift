@@ -1,3 +1,4 @@
+import { assetAnimationFrame, pixelAsset } from "./assets";
 import { describe, expect, test } from "vitest";
 import { WEAPONS } from "../content/forest";
 import type { Feedback } from "../feedback";
@@ -7,6 +8,7 @@ import {
   VfxTimeline,
   effectBudget,
   effectDefinition,
+  effectTexture,
   inEffectView,
   skillVisuals,
   vfxFrame,
@@ -149,4 +151,47 @@ describe("single-clock pooled effect lifecycle", () => {
       true,
     );
   });
+});
+
+test("special strikes, guardian seals and four-frame travel use real atlas cells", () => {
+  for (const sheet of VFX_SHEETS) {
+    expect(pixelAsset(sheet.key)).toMatchObject({
+      path: sheet.path,
+      frameCount: 16,
+      frameWidth: 48,
+      frameHeight: 48,
+    });
+  }
+  const timeline = new VfxTimeline();
+  timeline.emit(
+    event("spark", { important: true, skill: "fire", stage: "impact" }),
+    prefs,
+  );
+  expect(effectTexture(timeline.active[0], "forest")).toBe("pixel-vfx-glaive");
+  expect(vfxFrame(timeline.active[0])).toBe(8);
+  timeline.clear();
+  timeline.emit(event("slash", { skill: "sweep", stage: "release" }), prefs);
+  expect(vfxFrame(timeline.active[0])).toBe(0);
+  for (const region of ["forest", "frozen", "desert", "infernal"] as const) {
+    for (const kind of [
+      "telegraph",
+      "phase",
+      "bossDeath",
+      "bossSpawn",
+    ] as const)
+      expect(effectTexture(event(kind), region)).toBe("pixel-vfx-" + region);
+    for (let column = 0; column < 5; column++) {
+      for (const key of ["projectiles", region + "-projectiles"]) {
+        expect(pixelAsset(key)?.frameCount).toBe(20);
+        for (let t = 0; t < 4; t++)
+          expect(
+            assetAnimationFrame(
+              key,
+              "travel" + column,
+              Math.ceil((t * 1000) / 12),
+            ),
+          ).toBe(column + t * 5);
+      }
+    }
+  }
 });

@@ -1,6 +1,11 @@
 """Original CC0 NowRift pixel effects. All pixels are authored here; no reference-sheet pixels.
 Run after generate-assets.py and generate-worlds.py. Pillow is only a build-art tool.
 """
+
+if __name__ == '__main__':
+    from production_art import redirect_legacy
+    redirect_legacy()
+
 from pathlib import Path
 from PIL import Image, ImageDraw
 import math

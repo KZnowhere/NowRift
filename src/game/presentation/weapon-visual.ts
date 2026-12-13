@@ -36,6 +36,14 @@ export function evolutionTier(enhancement: unknown): EvolutionTier {
   ) as EvolutionTier;
 }
 
+/** Definition-only catalog entries display the forged family with no instance. */
+export function weaponAtlasFrame(
+  family: (typeof WEAPON_FAMILIES)[number],
+  tier: EvolutionTier = 0,
+) {
+  return WEAPON_FAMILIES.indexOf(family) * EVOLUTION_ART.columns + tier;
+}
+
 /** Snapshot appearance belongs to its historical instance, never the current inventory. */
 export function resolveWeaponVisual(weapon: VisualWeapon | null | undefined) {
   if (!weapon) return null;
@@ -45,7 +53,7 @@ export function resolveWeaponVisual(weapon: VisualWeapon | null | undefined) {
   const tier = evolutionTier(instance.enhancement);
   return {
     ...EVOLUTION_ART,
-    frame: WEAPON_FAMILIES.indexOf(spec.family) * EVOLUTION_ART.columns + tier,
+    frame: weaponAtlasFrame(spec.family, tier),
     family: spec.family,
     tier,
     tierName: EVOLUTION_TIERS[tier],

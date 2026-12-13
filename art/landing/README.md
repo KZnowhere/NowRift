@@ -6,7 +6,7 @@ The foreground master preserves transparency. The official NowRift logo is a sep
 
 The served forest uses a maximum 256-color palette without dithering before WebP encoding. This retains the authored pixel edges and reduces its transfer size; the full-color original master is preserved.
 
-The Haven, Story and progression images are crops of real previously captured browser gameplay/Inventory renders in `docs/images/pixel-art/`. The exploration image reuses the existing Lost Desert world-preview artwork; it is presented as world artwork, not as a screenshot of a fabricated expedition. All existing game-art licenses remain applicable.
+The Haven, Story and progression images use V2 game and inventory screenshots from `docs/visual-v2/after/`. The exploration image uses the illustrated Lost Desert world preview. All existing game-art licenses remain applicable.
 
 Regenerate optimized derivatives using the Sharp version already pinned through Next.js in the lockfile:
 
